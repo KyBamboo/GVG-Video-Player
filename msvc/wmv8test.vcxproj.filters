@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{A8AAC17D-5D2D-5D5F-ACA6-4A08DA6B870B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools">
+      <UniqueIdentifier>{E04E8D67-249A-5664-B08E-182716E493D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools\wmv8probe">
+      <UniqueIdentifier>{C97465B0-1F21-5220-90EE-6646FF16AA37}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\tools\wmv8probe\wmv8test.c">
+      <Filter>tools\wmv8probe</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wmv8.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wmv8x8.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\rt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\wmv8.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmv8x8.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\rt.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\msvc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="..\src\chkstk_msvc.asm">
+      <Filter>src</Filter>
+    </MASM>
+  </ItemGroup>
+</Project>

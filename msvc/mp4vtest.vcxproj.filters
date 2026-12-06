@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{A9814A64-918D-595F-A1EB-231DE5A33C5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools">
+      <UniqueIdentifier>{F9E504A4-02FA-5EA1-AC4A-C1D4DFFC92C8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools\mp4vprobe">
+      <UniqueIdentifier>{AC97FCEF-9B18-5980-9088-E8782CFCBA7E}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\tools\mp4vprobe\mp4vtest.c">
+      <Filter>tools\mp4vprobe</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mpeg4.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\rt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\mpeg4.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\rt.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\msvc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="..\src\chkstk_msvc.asm">
+      <Filter>src</Filter>
+    </MASM>
+  </ItemGroup>
+</Project>

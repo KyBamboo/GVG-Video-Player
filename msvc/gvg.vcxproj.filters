@@ -1,0 +1,1044 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="res">
+      <UniqueIdentifier>{BE77A410-4F7D-50EE-B831-000B63D11D30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{09DBF914-B85B-58AB-9BD5-168EB0B52658}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\av1">
+      <UniqueIdentifier>{221A74EA-46F8-51F0-89CD-C8D9AF2E9D99}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\main.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\player.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\render.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\audio_out.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_mf.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vdec.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_hevc.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_h264.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_vp9.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_vp8.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_av1.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vp8.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vp9.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vp9_block.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vp9_recon.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vp9_lf.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_track.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\demux.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dvd.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mkv.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\inflate.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\aac.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\sbr.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\ps.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_mp3.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mp3.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_pcm.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\pcm.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_flac.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\flac.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_ac3.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\ac3.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dts.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_mpeg2.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mpeg2.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_vc1.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vc1.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_wmv8.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wmv8.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wmv8x8.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_dv.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dv.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_vc3.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vc3.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_prores.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\prores.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_mpeg4.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mpeg4.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_mjpeg.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_theora.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\theora.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_h263.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\h263.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mpegsys.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\asf.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\avi.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\flv.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mxf.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wma.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wmapro.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wmall.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wmavoice.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\media_ogg.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\ogg.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\opus.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\silk.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\celt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vorbis.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mdct.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\h264.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\h264_sw.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\h264_sw_syntax.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\h264_sw_pred.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\h264_sw_tr.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\h264_sw_filter.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\hevc.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\mp4.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\hevc_sw.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\hevc_sw_pred.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\hevc_sw_tr.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\hevc_sw_filter.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\hevc_sw_mt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\swpool.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\bitdepth16.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\bitdepth8.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\cdf.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\cpu.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\ctx.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\data.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\decode.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\dequant_tables.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\getbits.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\intra_edge.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\itx_1d.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\lf_mask.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\lib.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\log.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\mem.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\msac.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\obu.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\pal.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\picture.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\qm.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\ref.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\refmvs.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\scan.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\tables.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\thread_task.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\thread_win32.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\warpmv.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\wedge.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\x86_cdef.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\x86_mc.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\x86_lf.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\x86_itx.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\x86_lr.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\x86_ipred.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\x86_comp.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\av1\x86_fg.c">
+      <Filter>src\av1</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\tags.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\image.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\png.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\jpeg.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\gif.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\webp.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\heif.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\heifseq.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\hevc_still.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\bmp.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\tiff.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\icc.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\gainmap.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\raster.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\pnm.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\qoi.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\tga.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\radiance.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dds.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\psd.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\exr.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svg.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\folder.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\spectrum.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\nowplaying.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\subs.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\subrender.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\picsub.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\compare.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\assoc.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\rt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\msvc_guids.c">
+      <Filter>src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\aac.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\aac_sf.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\aac_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\ac3.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\ac3_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\asf.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\audio_out.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\avi.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\bits.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\bmp.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\cabac.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\celt.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\celt_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\dds.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\demux.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\dts.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\dts_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\dv.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\dvd.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\eac3_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\exr.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\flac.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\flv.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\folder.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\gainmap.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\gif.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h263.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h263_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h264.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h264_cabac_init.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h264_cabac_init444.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h264_sw.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h264_sw_filter_tmpl.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h264_sw_int.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\h264_sw_pred_tmpl.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\heif.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\hevc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\hevc_still.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\hevc_sw.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\hevc_sw_filter_tmpl.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\hevc_sw_int.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\hevc_sw_pred_tmpl.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\icc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\image.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\inflate.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\jpeg.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mdct.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\media.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mkv.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mp3.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mp3_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mp4.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mpeg2.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mpeg2_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mpeg4.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mpeg4_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mpegsys.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\msvc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\mxf.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\nowplaying.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\ogg.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\opus.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\opus_rc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\pcm.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\picsub.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\player.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\png.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\pnm.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\prores.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\ps.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\ps_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\psd.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\qoi.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\radiance.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\raster.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\render.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\rt.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\sbr.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\sbr_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\silk.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\silk_fix.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\silk_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\spectrum.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\subrender.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\subs.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svg.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\swpool.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\tags.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\tga.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\theora.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\tiff.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vc1.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vc1_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vc3.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vc3_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vdec.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vorbis.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vorbis_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vp8.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vp8_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vp9.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vp9_int.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vp9_lf_tmpl.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vp9_recon_tmpl.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vp9_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\webp.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wma.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wma_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmall.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmapro.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmapro_lbr_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmapro_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmavoice.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmavoice_tab.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmv8.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmv8_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmv8x8.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wmv8x8_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\api.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\attributes.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\bitdepth.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\cdef.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\cdef_apply.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\cdef_apply_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\cdef_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\cdf.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\common_pub.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\config.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\cpu.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\ctx.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\data.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\data_pub.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\decode.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\dequant_tables.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\dump.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\env.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\fg_apply.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\fg_apply_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\filmgrain.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\filmgrain_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\frame.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\getbits.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\headers.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\internal.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\intops.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\intra_edge.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\ipred.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\ipred_prepare.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\ipred_prepare_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\ipred_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\itx.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\itx_1d.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\itx_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\levels.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\lf_apply.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\lf_apply_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\lf_mask.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\log.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\loopfilter.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\loopfilter_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\looprestoration.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\looprestoration_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\lr_apply.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\lr_apply_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\mc.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\mc_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\mem.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\msac.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\obu.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\pal.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\picture.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\picture_pub.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\qm.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\recon.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\recon_tmpl.c">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\ref.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\refmvs.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\scan.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\tables.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\thread.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\thread_data.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\thread_task.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\validate.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\warpmv.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\wedge.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\av1\x86_itx_1d.h">
+      <Filter>src\av1</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="..\src\chkstk_msvc.asm">
+      <Filter>src</Filter>
+    </MASM>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\res\gvg.rc">
+      <Filter>res</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+</Project>
