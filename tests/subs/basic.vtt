@@ -1,0 +1,15 @@
+WEBVTT - GVG Player's test
+
+NOTE
+A note block, not shown.
+
+intro
+00:00.500 --> 00:03.000
+<v Narrator>Spoken by the <b>narrator</b> &amp; friends.</v>
+
+00:03.200 --> 00:06.000 line:0 align:center
+At the top, by its line setting.
+
+00:06.200 --> 00:09.000
+<c.yellow>A class</c> and <i>italics</i>
+on two lines.

@@ -1,0 +1,170 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<meta charset="utf-8">
+<title>VP8/VP9/AV1 stream generator (WebCodecs)</title>
+<button id="go">Generate</button>
+<pre id="log"></pre>
+<script>
+// Encodes a synthetic animation with WebCodecs' VP8, VP9 and AV1 encoders under
+// several settings and posts each result, wrapped in WebM, to the local
+// server (server.py). ?only=name,name picks plans. The animation moves things in every direction and off the
+// edges, scrolls, zooms, fades, cuts and adds noise, so the encoder uses
+// most of VP8's prediction modes.
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+
+function draw(ctx, w, h, k, n) {
+  const t = k / 30;
+  if (k >= n * 0.6 && k < n * 0.62) { // a scene cut to flat colour
+    ctx.fillStyle = `rgb(${(k * 37) % 255}, 90, 160)`;
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, `hsl(${(t * 40) % 360}, 70%, 40%)`);
+  g.addColorStop(1, `hsl(${(t * 40 + 180) % 360}, 70%, 60%)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  // a zooming checkerboard
+  const s = 8 + 6 * Math.sin(t);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(w * 0.05, h * 0.55, w * 0.3, h * 0.35); ctx.clip();
+  for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s)
+    if (((x / s | 0) + (y / s | 0)) & 1) { ctx.fillStyle = '#eee'; ctx.fillRect(x, y, s, s); }
+  ctx.restore();
+  // circles crossing the frame and leaving it in every direction
+  for (let i = 0; i < 6; i++) {
+    const vx = Math.cos(i * 1.1) * (40 + 30 * i), vy = Math.sin(i * 1.7) * (25 + 20 * i);
+    const x = ((w / 2 + vx * t) % (w * 1.6) + w * 1.6) % (w * 1.6) - w * 0.3;
+    const y = ((h / 2 + vy * t) % (h * 1.6) + h * 1.6) % (h * 1.6) - h * 0.3;
+    ctx.fillStyle = `hsl(${i * 60}, 90%, 55%)`;
+    ctx.beginPath(); ctx.arc(x, y, h * (0.05 + 0.02 * i), 0, 7); ctx.fill();
+  }
+  // scrolling text
+  ctx.fillStyle = '#000';
+  ctx.font = `${Math.max(10, h / 12 | 0)}px sans-serif`;
+  ctx.fillText('GVG test ' + k, (w - (k * 7) % (w * 1.5)), h * 0.2);
+  // a noisy patch
+  const img = ctx.getImageData(w * 0.6 | 0, h * 0.6 | 0, w * 0.25 | 0, h * 0.25 | 0);
+  let seed = 1234 + k;
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = seed & 255;
+  }
+  ctx.putImageData(img, w * 0.6 | 0, h * 0.6 | 0);
+  // a fade to black near the end
+  if (k > n * 0.85) { ctx.fillStyle = `rgba(0,0,0,${(k - n * 0.85) / (n * 0.15)})`; ctx.fillRect(0, 0, w, h); }
+}
+
+// WebM (Matroska) writing: EBML elements with sizes.
+function vint(n) {
+  let len = 1;
+  while (n >= 2 ** (7 * len) - 1) len++;
+  const b = new Uint8Array(len);
+  let v = n + 2 ** (7 * len);
+  for (let i = len - 1; i >= 0; i--) { b[i] = v % 256; v = Math.floor(v / 256); }
+  return b;
+}
+function cat(parts) {
+  const n = parts.reduce((a, p) => a + p.length, 0), out = new Uint8Array(n);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+function el(id, ...parts) {
+  const body = cat(parts.map(p => p instanceof Uint8Array ? p : new Uint8Array(p)));
+  const idb = []; for (let v = id; v; v = Math.floor(v / 256)) idb.unshift(v % 256);
+  return cat([new Uint8Array(idb), vint(body.length), body]);
+}
+function uint(id, v) { const b = []; do { b.unshift(v % 256); v = Math.floor(v / 256); } while (v); return el(id, b); }
+function str(id, s) { return el(id, new TextEncoder().encode(s)); }
+function f64(id, v) { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, v); return el(id, b); }
+
+function webm(codecId, w, h, chunks, durMs) {
+  const header = el(0x1A45DFA3, uint(0x4286, 1), uint(0x42F7, 1), uint(0x42F2, 4), uint(0x42F3, 8),
+                    str(0x4282, 'webm'), uint(0x4287, 2), uint(0x4285, 2));
+  const info = el(0x1549A966, uint(0x2AD7B1, 1000000), str(0x4D80, 'gvg vp8.html'), str(0x5741, 'gvg vp8.html'),
+                  f64(0x4489, durMs));
+  const tracks = el(0x1654AE6B, el(0xAE, uint(0xD7, 1), uint(0x73C5, 1), uint(0x83, 1), str(0x86, codecId),
+                                   uint(0x23E383, 33333333), el(0xE0, uint(0xB0, w), uint(0xBA, h))));
+  const clusters = [];
+  let cur = null;
+  for (const c of chunks) {
+    const ms = Math.round(c.timestamp / 1000);
+    if (!cur || (c.type === 'key' && ms - cur.ts >= 1000) || ms - cur.ts > 30000) {
+      cur = { ts: ms, blocks: [] };
+      clusters.push(cur);
+    }
+    const rel = ms - cur.ts, head = new Uint8Array([0x81, (rel >> 8) & 255, rel & 255, c.type === 'key' ? 0x80 : 0]);
+    cur.blocks.push(el(0xA3, head, c.data));
+  }
+  const body = cat([info, tracks, ...clusters.map(c => el(0x1F43B675, uint(0xE7, c.ts), ...c.blocks))]);
+  return cat([header, el(0x18538067, body)]);
+}
+
+async function encode(name, cfg, frames) {
+  const chunks = [];
+  const enc = new VideoEncoder({
+    output: (chunk) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); chunks.push({ type: chunk.type, timestamp: chunk.timestamp, data: d }); },
+    error: (e) => log(name + ': ' + e),
+  });
+  cfg = Object.assign({ codec: 'vp8', framerate: 30 }, cfg);
+  const support = await VideoEncoder.isConfigSupported(cfg);
+  if (!support.supported) { log(name + ': unsupported config'); return; }
+  enc.configure(cfg);
+  const canvas = new OffscreenCanvas(cfg.width, cfg.height), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  for (let k = 0; k < frames; k++) {
+    draw(ctx, cfg.width, cfg.height, k, frames);
+    const f = new VideoFrame(canvas, { timestamp: Math.round(k * 1e6 / 30), duration: Math.round(1e6 / 30) });
+    enc.encode(f, { keyFrame: k % (cfg.kfi || 1000) === 0 });
+    f.close();
+    if (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
+  }
+  await enc.flush();
+  enc.close();
+  const id = cfg.codec.startsWith('vp09') ? 'V_VP9' : cfg.codec.startsWith('av01') ? 'V_AV1' : 'V_VP8';
+  const file = webm(id, cfg.width, cfg.height, chunks, frames * 1000 / 30);
+  const res = await fetch('/upload?name=' + name + '.webm', { method: 'POST', body: file });
+  log(name + ': ' + chunks.length + ' frames, ' + chunks.filter(c => c.type === 'key').length + ' key, ' + (await res.text()));
+}
+
+const plans = [
+  ['vga', { width: 640, height: 480, bitrate: 1500000 }, 150],
+  ['odd', { width: 641, height: 359, bitrate: 800000 }, 120],
+  ['tiny', { width: 96, height: 64, bitrate: 100000 }, 90],
+  ['lowrate', { width: 1280, height: 720, bitrate: 250000 }, 120],
+  ['hirate', { width: 1280, height: 720, bitrate: 12000000 }, 90],
+  ['realtime', { width: 854, height: 480, bitrate: 1000000, latencyMode: 'realtime' }, 120],
+  ['layers', { width: 640, height: 360, bitrate: 900000, scalabilityMode: 'L1T3' }, 150],
+  ['quant', { width: 640, height: 360, bitrateMode: 'quantizer' }, 90],
+  ['keys', { width: 480, height: 272, bitrate: 600000, kfi: 10 }, 90],
+  ['full', { width: 1920, height: 1080, bitrate: 6000000 }, 90],
+  // VP9: profile 0, then profile 2 (10-bit) if the encoder offers it
+  ['vp9', { codec: 'vp09.00.10.08', width: 640, height: 480, bitrate: 1200000 }, 150],
+  ['vp9odd', { codec: 'vp09.00.10.08', width: 641, height: 359, bitrate: 700000 }, 120],
+  ['vp9tiny', { codec: 'vp09.00.10.08', width: 96, height: 64, bitrate: 100000 }, 90],
+  ['vp9low', { codec: 'vp09.00.10.08', width: 1280, height: 720, bitrate: 200000 }, 120],
+  ['vp9high', { codec: 'vp09.00.10.08', width: 1280, height: 720, bitrate: 10000000 }, 90],
+  ['vp9rt', { codec: 'vp09.00.10.08', width: 854, height: 480, bitrate: 900000, latencyMode: 'realtime' }, 120],
+  ['vp9layers', { codec: 'vp09.00.10.08', width: 640, height: 360, bitrate: 800000, scalabilityMode: 'L1T3' }, 150],
+  ['vp9keys', { codec: 'vp09.00.10.08', width: 480, height: 272, bitrate: 500000, kfi: 10 }, 90],
+  ['vp9full', { codec: 'vp09.00.40.08', width: 1920, height: 1080, bitrate: 5000000 }, 90],
+  ['vp9wide', { codec: 'vp09.00.50.08', width: 3840, height: 2160, bitrate: 15000000 }, 45],
+  ['vp9p2', { codec: 'vp09.02.10.10', width: 640, height: 360, bitrate: 1000000 }, 90],
+  // AV1: main profile, 8-bit, then 10-bit if the encoder offers it
+  ['av1', { codec: 'av01.0.04M.08', width: 640, height: 480, bitrate: 1000000 }, 150],
+  ['av1full', { codec: 'av01.0.08M.08', width: 1920, height: 1080, bitrate: 4000000 }, 120],
+  ['av1wide', { codec: 'av01.0.12M.08', width: 3840, height: 2160, bitrate: 12000000 }, 60],
+  ['av1p10', { codec: 'av01.0.08M.10', width: 1280, height: 720, bitrate: 2000000 }, 90],
+];
+
+document.getElementById('go').onclick = async () => {
+  const only = new URLSearchParams(location.search).get('only');
+  for (const [name, cfg, frames] of plans) {
+    if (only && !only.split(',').includes(name)) continue;
+    try { await encode(name, cfg, frames); } catch (e) { log(name + ': ' + e); }
+  }
+  log('done');
+};
+log('ready: ' + (typeof VideoEncoder));
+</script>
