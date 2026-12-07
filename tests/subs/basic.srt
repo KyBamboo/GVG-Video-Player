@@ -1,0 +1,24 @@
+1
+00:00:00,500 --> 00:00:03,000
+Hello from <b>GVG</b> Player.
+This is the <i>first</i> subtitle.
+
+2
+00:00:03,200 --> 00:00:06,000
+<font color="#ffff00">Yellow words</font> start a line long enough that it has to wrap, because it is far too wide for the picture.
+
+3
+00:00:06,500 --> 00:00:09,000
+{\an8}At the top: Grüße, ¿qué tal? 字幕のテスト
+
+4
+00:00:07,000 --> 00:00:09,500
+At the bottom while the top one shows.
+
+5
+00:00:10,000 --> 00:00:11,800
+The first of two at once,
+
+6
+00:00:10,300 --> 00:00:11,800
+and the second, stacked above it.

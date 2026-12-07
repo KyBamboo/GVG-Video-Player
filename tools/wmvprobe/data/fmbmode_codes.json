@@ -1,0 +1,146 @@
+{
+"1mv0": {
+"1": "1mv0",
+"01": "1mv0+cbp",
+"001": "1mv",
+"0001": "1mv+cbp (mv first)",
+"00000": "intra",
+"00001": "intra+cbp (acp first)"
+},
+"1mv1": {
+"1": "1mv0",
+"01": "1mv",
+"001": "1mv0+cbp",
+"0001": "1mv+cbp (mv first)",
+"00000": "intra",
+"00001": "intra+cbp (acp first)"
+},
+"1mv2": {
+"0": "1mv",
+"11": "1mv0",
+"101": "1mv+cbp (mv first)",
+"1001": "1mv0+cbp",
+"10000": "intra",
+"10001": "intra+cbp (acp first)"
+},
+"1mv3": {
+"0": "1mv0+cbp",
+"11": "1mv0",
+"100": "1mv+cbp (mv first)",
+"1011": "1mv",
+"10100": "intra",
+"10101": "intra+cbp (acp first)"
+},
+"1mv4": {
+"00": "1mv+cbp (mv first)",
+"10": "1mv0",
+"11": "1mv0+cbp",
+"011": "1mv",
+"0100": "intra",
+"0101": "intra+cbp (acp first)"
+},
+"1mv5": {
+"00": "1mv0+cbp",
+"10": "1mv",
+"11": "1mv+cbp (mv first)",
+"011": "1mv0",
+"0100": "intra",
+"0101": "intra+cbp (acp first)"
+},
+"1mv6": {
+"1": "1mv0+cbp",
+"01": "1mv+cbp (mv first)",
+"001": "1mv0",
+"0001": "1mv",
+"00000": "intra",
+"00001": "intra+cbp (acp first)"
+},
+"1mv7": {
+"0": "1mv+cbp (mv first)",
+"11": "1mv0+cbp",
+"101": "1mv",
+"1001": "1mv0",
+"10000": "intra",
+"10001": "intra+cbp (acp first)"
+},
+"mixed0": {
+"00": "1mv0+cbp",
+"10": "4mv+cbp (cbp after)",
+"11": "1mv0",
+"011": "1mv",
+"0101": "1mv+cbp (mv first)",
+"01001": "4mv",
+"010000": "intra",
+"010001": "intra+cbp (acp first)"
+},
+"mixed1": {
+"00": "1mv+cbp (mv first)",
+"10": "4mv+cbp (cbp after)",
+"011": "1mv0",
+"110": "1mv",
+"111": "1mv0+cbp",
+"0101": "4mv",
+"01000": "intra",
+"01001": "intra+cbp (acp first)"
+},
+"mixed2": {
+"00": "1mv0+cbp",
+"10": "4mv+cbp (cbp after)",
+"11": "1mv+cbp (mv first)",
+"011": "1mv",
+"0101": "1mv0",
+"01001": "4mv",
+"010000": "intra",
+"010001": "intra+cbp (acp first)"
+},
+"mixed3": {
+"0": "4mv+cbp (cbp after)",
+"100": "1mv",
+"101": "1mv0+cbp",
+"110": "1mv+cbp (mv first)",
+"1111": "1mv0",
+"11101": "4mv",
+"111000": "intra",
+"111001": "intra+cbp (acp first)"
+},
+"mixed4": {
+"0": "4mv+cbp (cbp after)",
+"10": "1mv+cbp (mv first)",
+"1100": "4mv",
+"1110": "1mv",
+"1111": "1mv0+cbp",
+"11011": "1mv0",
+"110100": "intra",
+"110101": "intra+cbp (acp first)"
+},
+"mixed5": {
+"0": "1mv+cbp (mv first)",
+"100": "4mv+cbp (cbp after)",
+"101": "1mv",
+"110": "1mv0+cbp",
+"1111": "4mv",
+"11101": "1mv0",
+"111000": "intra",
+"111001": "intra+cbp (acp first)"
+},
+"mixed6": {
+"00": "1mv0+cbp",
+"01": "1mv+cbp (mv first)",
+"101": "4mv+cbp (cbp after)",
+"110": "1mv0",
+"111": "1mv",
+"1001": "4mv",
+"10000": "intra",
+"10001": "intra+cbp (acp first)"
+},
+"mixed7": {
+"0": "1mv0",
+"100": "4mv",
+"101": "1mv",
+"110": "1mv0+cbp",
+"1111": "4mv+cbp (cbp after)",
+"11101": "1mv+cbp (mv first)",
+"111000": "intra",
+"111001": "intra+cbp (acp first)"
+}
+}

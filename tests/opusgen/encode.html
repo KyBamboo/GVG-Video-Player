@@ -1,0 +1,181 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<meta charset="utf-8">
+<title>Opus stream generator (WebCodecs)</title>
+<button id="go">Generate</button>
+<pre id="log"></pre>
+<script>
+// Encodes a synthetic test signal with WebCodecs' Opus encoder under many
+// settings and posts each result, wrapped in Ogg (RFC 7845), to the local
+// server.
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+
+// Chords, a sweep, noise bursts, clicks and stretches of silence (for DTX).
+function signal(rate, channels, seconds) {
+  const n = Math.floor(rate * seconds);
+  const out = [];
+  for (let c = 0; c < channels; c++) {
+    const d = new Float32Array(n);
+    let seed = 777 + c * 31;
+    const notes = [220, 277.18, 329.63, 440, 554.37, 659.25, 880];
+    for (let i = 0; i < n; i++) {
+      const t = i / rate;
+      let v = 0;
+      if (t < seconds * 0.35) {
+        notes.forEach((f, k) => {
+          const pan = channels == 2 ? (c == 0 ? 1 - k / 7 : k / 7) : 1;
+          v += 0.06 * pan * Math.sin(2 * Math.PI * f * t + k);
+        });
+      } else if (t < seconds * 0.45) {
+        v = 0; // silence: DTX territory
+      } else if (t < seconds * 0.7) {
+        const f = 60 * Math.pow(300, (t - seconds * 0.45) / (seconds * 0.25));
+        v = 0.25 * Math.sin(2 * Math.PI * f * t * (c ? 1.01 : 1));
+      } else if (t < seconds * 0.8) {
+        v = 0.0002 * Math.sin(2 * Math.PI * 300 * t); // near silence
+      } else {
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        const r = seed / 0x40000000 - 1;
+        v = ((t % 0.5) < 0.1 ? 0.3 : 0.02) * r + 0.1 * Math.sin(2 * Math.PI * 150 * t);
+      }
+      if (i % Math.floor(rate * 0.29) < 2) v += 0.8; // clicks: transients
+      // a voice-like buzz in the first half for SILK
+      if (t < seconds * 0.35 && t > seconds * 0.1) v += 0.15 * Math.sin(2 * Math.PI * 140 * t) * Math.sin(2 * Math.PI * 3 * t);
+      d[i] = v;
+    }
+    out.push(d);
+  }
+  return out;
+}
+
+// Ogg pages (RFC 3533) with CRC.
+const crcTable = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i << 24;
+    for (let k = 0; k < 8; k++) c = c & 0x80000000 ? (c << 1) ^ 0x04c11db7 : c << 1;
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function page(packets, granule, seq, flags) {
+  const lacing = [];
+  let body = 0;
+  for (const p of packets) {
+    let n = p.length;
+    while (n >= 255) { lacing.push(255); n -= 255; }
+    lacing.push(n);
+    body += p.length;
+  }
+  const buf = new Uint8Array(27 + lacing.length + body);
+  const dv = new DataView(buf.buffer);
+  buf.set([0x4f, 0x67, 0x67, 0x53, 0, flags]);
+  dv.setBigInt64(6, BigInt(granule), true);
+  dv.setUint32(14, 0x4f505553, true);
+  dv.setUint32(18, seq, true);
+  buf[26] = lacing.length;
+  buf.set(lacing, 27);
+  let o = 27 + lacing.length;
+  for (const p of packets) { buf.set(p, o); o += p.length; }
+  let crc = 0;
+  for (let i = 0; i < buf.length; i++) crc = ((crc << 8) ^ crcTable[((crc >>> 24) ^ buf[i]) & 255]) >>> 0;
+  dv.setUint32(22, crc, true);
+  return buf;
+}
+function packetSamples(p) {
+  const toc = p[0];
+  let fs;
+  if (toc & 0x80) fs = 120 << ((toc >> 3) & 3);
+  else if ((toc & 0x60) == 0x60) fs = toc & 8 ? 960 : 480;
+  else { const s = (toc >> 3) & 3; fs = s == 3 ? 2880 : 480 << s; }
+  const c = toc & 3;
+  return fs * (c == 0 ? 1 : c < 3 ? 2 : p[1] & 63);
+}
+
+async function encode(name, cfg, seconds) {
+  cfg = Object.assign({ codec: 'opus' }, cfg);
+  const rate = cfg.sampleRate, channels = cfg.numberOfChannels;
+  const packets = [];
+  let head = null;
+  const enc = new AudioEncoder({
+    output: (chunk, meta) => {
+      const d = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(d);
+      packets.push(d);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description && !head)
+        head = new Uint8Array(meta.decoderConfig.description);
+    },
+    error: (e) => log(name + ': ' + e),
+  });
+  const support = await AudioEncoder.isConfigSupported(cfg);
+  if (!support.supported) { log(name + ': unsupported config'); return; }
+  enc.configure(cfg);
+  const pcm = signal(rate, channels, seconds);
+  const block = Math.floor(rate / 50);
+  for (let i = 0; i < pcm[0].length; i += block) {
+    const n = Math.min(block, pcm[0].length - i);
+    const planar = new Float32Array(n * channels);
+    for (let c = 0; c < channels; c++) planar.set(pcm[c].subarray(i, i + n), c * n);
+    enc.encode(new AudioData({ format: 'f32-planar', sampleRate: rate, numberOfFrames: n, numberOfChannels: channels,
+      timestamp: Math.round(i * 1e6 / rate), data: planar }));
+  }
+  await enc.flush();
+  enc.close();
+  // OpusHead: the encoder's, or one of our own
+  if (!head || head.length < 19 || String.fromCharCode(...head.slice(0, 8)) != 'OpusHead') {
+    head = new Uint8Array(19);
+    head.set([0x4f, 0x70, 0x75, 0x73, 0x48, 0x65, 0x61, 0x64, 1, channels]);
+    new DataView(head.buffer).setUint16(10, 312, true);
+    new DataView(head.buffer).setUint32(12, rate, true);
+  }
+  const tags = new Uint8Array([0x4f, 0x70, 0x75, 0x73, 0x54, 0x61, 0x67, 0x73, 3, 0, 0, 0, 0x67, 0x76, 0x67, 0, 0, 0, 0]);
+  const pages = [page([head], 0, 0, 2), page([tags], 0, 1, 0)];
+  let seq = 2, granule = 0, pend = [], size = 0;
+  packets.forEach((p, k) => {
+    granule += packetSamples(p);
+    pend.push(p);
+    size += p.length;
+    const last = k == packets.length - 1;
+    if (size > 4000 || pend.length >= 40 || last) {
+      pages.push(page(pend, granule, seq++, last ? 4 : 0));
+      pend = [];
+      size = 0;
+    }
+  });
+  const total = pages.reduce((a, p) => a + p.length, 0), file = new Uint8Array(total);
+  let o = 0;
+  for (const p of pages) { file.set(p, o); o += p.length; }
+  const res = await fetch('/upload?name=' + name + '.opus', { method: 'POST', body: file });
+  log(name + ': ' + packets.length + ' packets, ' + (await res.text()));
+}
+
+const plans = [
+  ['ld2_5s', { sampleRate: 48000, numberOfChannels: 2, bitrate: 96000, opus: { frameDuration: 2500, application: 'lowdelay' } }],
+  ['ld5m', { sampleRate: 48000, numberOfChannels: 1, bitrate: 48000, opus: { frameDuration: 5000, application: 'lowdelay' } }],
+  ['a10s', { sampleRate: 48000, numberOfChannels: 2, bitrate: 64000, opus: { frameDuration: 10000 } }],
+  ['a20nb', { sampleRate: 8000, numberOfChannels: 1, bitrate: 16000, opus: { frameDuration: 20000 } }],
+  ['a20wb', { sampleRate: 16000, numberOfChannels: 1, bitrate: 32000, opus: { frameDuration: 20000 } }],
+  ['v20s', { sampleRate: 48000, numberOfChannels: 2, bitrate: 32000, opus: { frameDuration: 20000, application: 'voip' } }],
+  ['v40s12k', { sampleRate: 12000, numberOfChannels: 2, bitrate: 20000, opus: { frameDuration: 40000, application: 'voip' } }],
+  ['v60m8k', { sampleRate: 8000, numberOfChannels: 1, bitrate: 8000, opus: { frameDuration: 60000, application: 'voip' } }],
+  ['vfec', { sampleRate: 48000, numberOfChannels: 1, bitrate: 24000, opus: { frameDuration: 20000, application: 'voip', useinbandfec: true, packetlossperc: 15 } }],
+  ['vfecs', { sampleRate: 48000, numberOfChannels: 2, bitrate: 32000, opus: { frameDuration: 20000, application: 'voip', useinbandfec: true, packetlossperc: 20 } }],
+  ['vdtx', { sampleRate: 48000, numberOfChannels: 1, bitrate: 20000, opus: { frameDuration: 20000, application: 'voip', usedtx: true } }],
+  ['adtx', { sampleRate: 48000, numberOfChannels: 2, bitrate: 64000, opus: { frameDuration: 20000, usedtx: true } }],
+  ['a120', { sampleRate: 48000, numberOfChannels: 2, bitrate: 48000, opus: { frameDuration: 120000 } }],
+  ['a24k', { sampleRate: 24000, numberOfChannels: 1, bitrate: 40000, opus: { frameDuration: 20000 } }],
+  ['hi510', { sampleRate: 48000, numberOfChannels: 2, bitrate: 510000, opus: { frameDuration: 20000 } }],
+  ['lo6', { sampleRate: 48000, numberOfChannels: 2, bitrate: 6000, opus: { frameDuration: 20000 } }],
+];
+
+document.getElementById('go').onclick = async () => {
+  const only = new URLSearchParams(location.search).get('only');
+  for (const [name, cfg] of plans) {
+    if (only && !only.split(',').includes(name)) continue;
+    try { await encode(name, cfg, 8); } catch (e) { log(name + ': ' + e); }
+  }
+  log('done');
+};
+log('ready: ' + (typeof AudioEncoder));
+</script>

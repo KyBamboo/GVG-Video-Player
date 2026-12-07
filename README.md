@@ -159,9 +159,7 @@ and compares every pixel. See [`--compare` and `mktestvid`](docs/compare.md).
 powershell -ExecutionPolicy Bypass -File tests\run_tests.ps1
 ```
 
-[Testing](docs/testing.md) explains what they cover. The Python scripts the detailed pages name (the test
-encoders, checks and probes) aren't in the public repository on GitHub. Without them, the test run skips the
-parts that need them.
+[Testing](docs/testing.md) explains what they cover.
 
 ## 📚 Docs
 
@@ -169,7 +167,7 @@ parts that need them.
 |---|---|
 | 🎞️ [Video decoders](docs/video.md) | Every video format: how it's decoded and checked |
 | 🔊 [Audio decoders](docs/audio.md) | Every sound format: how it's decoded and checked |
-| 📦 [Files and discs](docs/containers.md) | MP4, MKV, AVI, FLV, MXF, MPEG streams, Ogg, DVD folders, crop and pixel shape |
+| 📦 [Files and discs](docs/containers.md) | MP4, MKV, AVI, FLV, MXF, ASF, MPEG streams, Ogg, raw streams, DVD folders, crop and pixel shape |
 | 🖼️ [Pictures](docs/pictures.md) | The picture decoders, colour management and HDR photos |
 | ▶️ [The player](docs/player.md) | Subtitles, tracks, the screen, sound, controls and the music screen |
 | 🎮 [Using GVG Player](docs/using.md) | Every option and key, installing, and the log |
@@ -177,6 +175,7 @@ parts that need them.
 | ⚙️ [How it works](docs/how-it-works.md) | The threads, the clock, and what every source file does |
 | 🔬 [`--compare` and `mktestvid`](docs/compare.md) | Checking and timing the decoders |
 | 🧪 [Testing](docs/testing.md) | The test run, the conformance suites and the test encoders |
+| 🧰 [Tools](tools/README.md) | The probes that worked formats out, and the checks and generators |
 | 🗺️ [Roadmap](docs/roadmap.md) | What's done and what's next |
 
 ## 📜 Licence

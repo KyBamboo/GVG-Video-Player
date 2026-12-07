@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{2DD09356-6F90-583D-BB4F-4FE06795B11B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools">
+      <UniqueIdentifier>{69E9ED58-7C9C-506D-A617-FD0D845C6119}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools\wmvprobe">
+      <UniqueIdentifier>{2BE2BE41-3C2E-59B0-9932-B3B5299037CD}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\tools\wmvprobe\vc1test.c">
+      <Filter>tools\wmvprobe</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\vc1.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\rt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\vc1.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\rt.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\msvc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="..\src\chkstk_msvc.asm">
+      <Filter>src</Filter>
+    </MASM>
+  </ItemGroup>
+</Project>

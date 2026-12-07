@@ -1,0 +1,28 @@
+build/
+testmedia/
+*.png
+!docs/images/*.png
+*.bmp
+*.log
+
+# Visual Studio's per-user state (the builds themselves go in build/msvc)
+.vs/
+*.vcxproj.user
+*.suo
+
+# Python's compiled caches
+__pycache__/
+*.pyc
+
+# downloads and test media that landed outside build/ (the JVT conformance zips, a test video)
+/*.zip
+/Temp/
+
+# Claude Code's machine-local state
+.claude/*.lock
+
+# collected from Windows by tools/dvprobe/idct_fit.py when missing (5 MB)
+tools/dvprobe/data/
+
+# The public copy for GitHub, made by tools/export_github.ps1 (a git repository of its own)
+Github/

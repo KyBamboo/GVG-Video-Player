@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<!-- Written by tools\make_vsproj.py from build.bat: change build.bat and run that instead of editing this. -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{C943AA60-29C1-5852-82E5-896802CC3F02}</ProjectGuid>
+    <RootNamespace>gvg</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="gvg.props" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetName>gvg</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>gvg_entry</EntryPointSymbol>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;shell32.lib;ole32.lib;comdlg32.lib;dwmapi.lib;advapi32.lib;d3d11.lib;dxgi.lib;d3dcompiler.lib;mfplat.lib;mfreadwrite.lib;mfuuid.lib;dxguid.lib;uuid.lib;avrt.lib;shlwapi.lib;d2d1.lib</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\main.c" />
+    <ClCompile Include="..\src\player.c" />
+    <ClCompile Include="..\src\render.c" />
+    <ClCompile Include="..\src\audio_out.c" />
+    <ClCompile Include="..\src\media.c" />
+    <ClCompile Include="..\src\media_mf.c" />
+    <ClCompile Include="..\src\vdec.c" />
+    <ClCompile Include="..\src\media_hevc.c" />
+    <ClCompile Include="..\src\media_h264.c" />
+    <ClCompile Include="..\src\media_vp9.c" />
+    <ClCompile Include="..\src\media_vp8.c" />
+    <ClCompile Include="..\src\media_av1.c" />
+    <ClCompile Include="..\src\vp8.c" />
+    <ClCompile Include="..\src\vp9.c" />
+    <ClCompile Include="..\src\vp9_block.c" />
+    <ClCompile Include="..\src\vp9_recon.c" />
+    <ClCompile Include="..\src\vp9_lf.c" />
+    <ClCompile Include="..\src\media_track.c" />
+    <ClCompile Include="..\src\demux.c" />
+    <ClCompile Include="..\src\dvd.c" />
+    <ClCompile Include="..\src\mkv.c" />
+    <ClCompile Include="..\src\inflate.c" />
+    <ClCompile Include="..\src\aac.c" />
+    <ClCompile Include="..\src\sbr.c" />
+    <ClCompile Include="..\src\ps.c" />
+    <ClCompile Include="..\src\media_mp3.c" />
+    <ClCompile Include="..\src\mp3.c" />
+    <ClCompile Include="..\src\media_pcm.c" />
+    <ClCompile Include="..\src\pcm.c" />
+    <ClCompile Include="..\src\media_flac.c" />
+    <ClCompile Include="..\src\flac.c" />
+    <ClCompile Include="..\src\media_ac3.c" />
+    <ClCompile Include="..\src\ac3.c" />
+    <ClCompile Include="..\src\dts.c" />
+    <ClCompile Include="..\src\media_mpeg2.c" />
+    <ClCompile Include="..\src\mpeg2.c" />
+    <ClCompile Include="..\src\media_vc1.c" />
+    <ClCompile Include="..\src\vc1.c" />
+    <ClCompile Include="..\src\media_wmv8.c" />
+    <ClCompile Include="..\src\wmv8.c" />
+    <ClCompile Include="..\src\wmv8x8.c" />
+    <ClCompile Include="..\src\media_dv.c" />
+    <ClCompile Include="..\src\dv.c" />
+    <ClCompile Include="..\src\media_vc3.c" />
+    <ClCompile Include="..\src\vc3.c" />
+    <ClCompile Include="..\src\media_prores.c" />
+    <ClCompile Include="..\src\prores.c" />
+    <ClCompile Include="..\src\media_mpeg4.c" />
+    <ClCompile Include="..\src\mpeg4.c" />
+    <ClCompile Include="..\src\media_mjpeg.c" />
+    <ClCompile Include="..\src\media_theora.c" />
+    <ClCompile Include="..\src\theora.c" />
+    <ClCompile Include="..\src\media_h263.c" />
+    <ClCompile Include="..\src\h263.c" />
+    <ClCompile Include="..\src\mpegsys.c" />
+    <ClCompile Include="..\src\asf.c" />
+    <ClCompile Include="..\src\avi.c" />
+    <ClCompile Include="..\src\flv.c" />
+    <ClCompile Include="..\src\mxf.c" />
+    <ClCompile Include="..\src\wma.c" />
+    <ClCompile Include="..\src\wmapro.c" />
+    <ClCompile Include="..\src\wmall.c" />
+    <ClCompile Include="..\src\wmavoice.c" />
+    <ClCompile Include="..\src\media_ogg.c" />
+    <ClCompile Include="..\src\ogg.c" />
+    <ClCompile Include="..\src\opus.c" />
+    <ClCompile Include="..\src\silk.c" />
+    <ClCompile Include="..\src\celt.c" />
+    <ClCompile Include="..\src\vorbis.c" />
+    <ClCompile Include="..\src\mdct.c" />
+    <ClCompile Include="..\src\h264.c" />
+    <ClCompile Include="..\src\h264_sw.c" />
+    <ClCompile Include="..\src\h264_sw_syntax.c" />
+    <ClCompile Include="..\src\h264_sw_pred.c" />
+    <ClCompile Include="..\src\h264_sw_tr.c" />
+    <ClCompile Include="..\src\h264_sw_filter.c" />
+    <ClCompile Include="..\src\hevc.c" />
+    <ClCompile Include="..\src\mp4.c" />
+    <ClCompile Include="..\src\hevc_sw.c" />
+    <ClCompile Include="..\src\hevc_sw_pred.c" />
+    <ClCompile Include="..\src\hevc_sw_tr.c" />
+    <ClCompile Include="..\src\hevc_sw_filter.c" />
+    <ClCompile Include="..\src\hevc_sw_mt.c" />
+    <ClCompile Include="..\src\swpool.c" />
+    <ClCompile Include="..\src\av1\bitdepth16.c" />
+    <ClCompile Include="..\src\av1\bitdepth8.c" />
+    <ClCompile Include="..\src\av1\cdf.c" />
+    <ClCompile Include="..\src\av1\cpu.c" />
+    <ClCompile Include="..\src\av1\ctx.c" />
+    <ClCompile Include="..\src\av1\data.c" />
+    <ClCompile Include="..\src\av1\decode.c" />
+    <ClCompile Include="..\src\av1\dequant_tables.c" />
+    <ClCompile Include="..\src\av1\getbits.c" />
+    <ClCompile Include="..\src\av1\intra_edge.c" />
+    <ClCompile Include="..\src\av1\itx_1d.c" />
+    <ClCompile Include="..\src\av1\lf_mask.c" />
+    <ClCompile Include="..\src\av1\lib.c" />
+    <ClCompile Include="..\src\av1\log.c" />
+    <ClCompile Include="..\src\av1\mem.c" />
+    <ClCompile Include="..\src\av1\msac.c" />
+    <ClCompile Include="..\src\av1\obu.c" />
+    <ClCompile Include="..\src\av1\pal.c" />
+    <ClCompile Include="..\src\av1\picture.c" />
+    <ClCompile Include="..\src\av1\qm.c" />
+    <ClCompile Include="..\src\av1\ref.c" />
+    <ClCompile Include="..\src\av1\refmvs.c" />
+    <ClCompile Include="..\src\av1\scan.c" />
+    <ClCompile Include="..\src\av1\tables.c" />
+    <ClCompile Include="..\src\av1\thread_task.c" />
+    <ClCompile Include="..\src\av1\thread_win32.c" />
+    <ClCompile Include="..\src\av1\warpmv.c" />
+    <ClCompile Include="..\src\av1\wedge.c" />
+    <ClCompile Include="..\src\av1\x86_cdef.c" />
+    <ClCompile Include="..\src\av1\x86_mc.c" />
+    <ClCompile Include="..\src\av1\x86_lf.c" />
+    <ClCompile Include="..\src\av1\x86_itx.c" />
+    <ClCompile Include="..\src\av1\x86_lr.c" />
+    <ClCompile Include="..\src\av1\x86_ipred.c" />
+    <ClCompile Include="..\src\av1\x86_comp.c" />
+    <ClCompile Include="..\src\av1\x86_fg.c" />
+    <ClCompile Include="..\src\tags.c" />
+    <ClCompile Include="..\src\image.c" />
+    <ClCompile Include="..\src\png.c" />
+    <ClCompile Include="..\src\jpeg.c" />
+    <ClCompile Include="..\src\gif.c" />
+    <ClCompile Include="..\src\webp.c" />
+    <ClCompile Include="..\src\heif.c" />
+    <ClCompile Include="..\src\heifseq.c" />
+    <ClCompile Include="..\src\hevc_still.c" />
+    <ClCompile Include="..\src\bmp.c" />
+    <ClCompile Include="..\src\tiff.c" />
+    <ClCompile Include="..\src\icc.c" />
+    <ClCompile Include="..\src\gainmap.c" />
+    <ClCompile Include="..\src\raster.c" />
+    <ClCompile Include="..\src\pnm.c" />
+    <ClCompile Include="..\src\qoi.c" />
+    <ClCompile Include="..\src\tga.c" />
+    <ClCompile Include="..\src\radiance.c" />
+    <ClCompile Include="..\src\dds.c" />
+    <ClCompile Include="..\src\psd.c" />
+    <ClCompile Include="..\src\exr.c" />
+    <ClCompile Include="..\src\svg.c" />
+    <ClCompile Include="..\src\folder.c" />
+    <ClCompile Include="..\src\spectrum.c" />
+    <ClCompile Include="..\src\nowplaying.c" />
+    <ClCompile Include="..\src\subs.c" />
+    <ClCompile Include="..\src\subrender.c" />
+    <ClCompile Include="..\src\picsub.c" />
+    <ClCompile Include="..\src\compare.c" />
+    <ClCompile Include="..\src\assoc.c" />
+    <ClCompile Include="..\src\rt.c" />
+    <ClCompile Include="..\src\msvc_guids.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\aac.h" />
+    <ClInclude Include="..\src\aac_sf.h" />
+    <ClInclude Include="..\src\aac_tables.h" />
+    <ClInclude Include="..\src\ac3.h" />
+    <ClInclude Include="..\src\ac3_tables.h" />
+    <ClInclude Include="..\src\asf.h" />
+    <ClInclude Include="..\src\audio_out.h" />
+    <ClInclude Include="..\src\avi.h" />
+    <ClInclude Include="..\src\bits.h" />
+    <ClInclude Include="..\src\bmp.h" />
+    <ClInclude Include="..\src\cabac.h" />
+    <ClInclude Include="..\src\celt.h" />
+    <ClInclude Include="..\src\celt_tables.h" />
+    <ClInclude Include="..\src\dds.h" />
+    <ClInclude Include="..\src\demux.h" />
+    <ClInclude Include="..\src\dts.h" />
+    <ClInclude Include="..\src\dts_tables.h" />
+    <ClInclude Include="..\src\dv.h" />
+    <ClInclude Include="..\src\dvd.h" />
+    <ClInclude Include="..\src\eac3_tables.h" />
+    <ClInclude Include="..\src\exr.h" />
+    <ClInclude Include="..\src\flac.h" />
+    <ClInclude Include="..\src\flv.h" />
+    <ClInclude Include="..\src\folder.h" />
+    <ClInclude Include="..\src\gainmap.h" />
+    <ClInclude Include="..\src\gif.h" />
+    <ClInclude Include="..\src\h263.h" />
+    <ClInclude Include="..\src\h263_tables.h" />
+    <ClInclude Include="..\src\h264.h" />
+    <ClInclude Include="..\src\h264_cabac_init.h" />
+    <ClInclude Include="..\src\h264_cabac_init444.h" />
+    <ClInclude Include="..\src\h264_sw.h" />
+    <ClInclude Include="..\src\h264_sw_filter_tmpl.h" />
+    <ClInclude Include="..\src\h264_sw_int.h" />
+    <ClInclude Include="..\src\h264_sw_pred_tmpl.h" />
+    <ClInclude Include="..\src\heif.h" />
+    <ClInclude Include="..\src\hevc.h" />
+    <ClInclude Include="..\src\hevc_still.h" />
+    <ClInclude Include="..\src\hevc_sw.h" />
+    <ClInclude Include="..\src\hevc_sw_filter_tmpl.h" />
+    <ClInclude Include="..\src\hevc_sw_int.h" />
+    <ClInclude Include="..\src\hevc_sw_pred_tmpl.h" />
+    <ClInclude Include="..\src\icc.h" />
+    <ClInclude Include="..\src\image.h" />
+    <ClInclude Include="..\src\inflate.h" />
+    <ClInclude Include="..\src\jpeg.h" />
+    <ClInclude Include="..\src\mdct.h" />
+    <ClInclude Include="..\src\media.h" />
+    <ClInclude Include="..\src\mkv.h" />
+    <ClInclude Include="..\src\mp3.h" />
+    <ClInclude Include="..\src\mp3_tables.h" />
+    <ClInclude Include="..\src\mp4.h" />
+    <ClInclude Include="..\src\mpeg2.h" />
+    <ClInclude Include="..\src\mpeg2_tables.h" />
+    <ClInclude Include="..\src\mpeg4.h" />
+    <ClInclude Include="..\src\mpeg4_tables.h" />
+    <ClInclude Include="..\src\mpegsys.h" />
+    <ClInclude Include="..\src\msvc.h" />
+    <ClInclude Include="..\src\mxf.h" />
+    <ClInclude Include="..\src\nowplaying.h" />
+    <ClInclude Include="..\src\ogg.h" />
+    <ClInclude Include="..\src\opus.h" />
+    <ClInclude Include="..\src\opus_rc.h" />
+    <ClInclude Include="..\src\pcm.h" />
+    <ClInclude Include="..\src\picsub.h" />
+    <ClInclude Include="..\src\player.h" />
+    <ClInclude Include="..\src\png.h" />
+    <ClInclude Include="..\src\pnm.h" />
+    <ClInclude Include="..\src\prores.h" />
+    <ClInclude Include="..\src\ps.h" />
+    <ClInclude Include="..\src\ps_tables.h" />
+    <ClInclude Include="..\src\psd.h" />
+    <ClInclude Include="..\src\qoi.h" />
+    <ClInclude Include="..\src\radiance.h" />
+    <ClInclude Include="..\src\raster.h" />
+    <ClInclude Include="..\src\render.h" />
+    <ClInclude Include="..\src\rt.h" />
+    <ClInclude Include="..\src\sbr.h" />
+    <ClInclude Include="..\src\sbr_tables.h" />
+    <ClInclude Include="..\src\silk.h" />
+    <ClInclude Include="..\src\silk_fix.h" />
+    <ClInclude Include="..\src\silk_tables.h" />
+    <ClInclude Include="..\src\spectrum.h" />
+    <ClInclude Include="..\src\subrender.h" />
+    <ClInclude Include="..\src\subs.h" />
+    <ClInclude Include="..\src\svg.h" />
+    <ClInclude Include="..\src\swpool.h" />
+    <ClInclude Include="..\src\tags.h" />
+    <ClInclude Include="..\src\tga.h" />
+    <ClInclude Include="..\src\theora.h" />
+    <ClInclude Include="..\src\tiff.h" />
+    <ClInclude Include="..\src\vc1.h" />
+    <ClInclude Include="..\src\vc1_tables.h" />
+    <ClInclude Include="..\src\vc3.h" />
+    <ClInclude Include="..\src\vc3_tables.h" />
+    <ClInclude Include="..\src\vdec.h" />
+    <ClInclude Include="..\src\vorbis.h" />
+    <ClInclude Include="..\src\vorbis_tables.h" />
+    <ClInclude Include="..\src\vp8.h" />
+    <ClInclude Include="..\src\vp8_tables.h" />
+    <ClInclude Include="..\src\vp9.h" />
+    <ClInclude Include="..\src\vp9_int.h" />
+    <ClInclude Include="..\src\vp9_lf_tmpl.h" />
+    <ClInclude Include="..\src\vp9_recon_tmpl.h" />
+    <ClInclude Include="..\src\vp9_tables.h" />
+    <ClInclude Include="..\src\webp.h" />
+    <ClInclude Include="..\src\wma.h" />
+    <ClInclude Include="..\src\wma_tables.h" />
+    <ClInclude Include="..\src\wmall.h" />
+    <ClInclude Include="..\src\wmapro.h" />
+    <ClInclude Include="..\src\wmapro_lbr_tables.h" />
+    <ClInclude Include="..\src\wmapro_tables.h" />
+    <ClInclude Include="..\src\wmavoice.h" />
+    <ClInclude Include="..\src\wmavoice_tab.h" />
+    <ClInclude Include="..\src\wmv8.h" />
+    <ClInclude Include="..\src\wmv8_tables.h" />
+    <ClInclude Include="..\src\wmv8x8.h" />
+    <ClInclude Include="..\src\wmv8x8_tables.h" />
+    <ClInclude Include="..\src\av1\api.h" />
+    <ClInclude Include="..\src\av1\attributes.h" />
+    <ClInclude Include="..\src\av1\bitdepth.h" />
+    <ClInclude Include="..\src\av1\cdef.h" />
+    <ClInclude Include="..\src\av1\cdef_apply.h" />
+    <ClInclude Include="..\src\av1\cdef_apply_tmpl.c" />
+    <ClInclude Include="..\src\av1\cdef_tmpl.c" />
+    <ClInclude Include="..\src\av1\cdf.h" />
+    <ClInclude Include="..\src\av1\common_pub.h" />
+    <ClInclude Include="..\src\av1\config.h" />
+    <ClInclude Include="..\src\av1\cpu.h" />
+    <ClInclude Include="..\src\av1\ctx.h" />
+    <ClInclude Include="..\src\av1\data.h" />
+    <ClInclude Include="..\src\av1\data_pub.h" />
+    <ClInclude Include="..\src\av1\decode.h" />
+    <ClInclude Include="..\src\av1\dequant_tables.h" />
+    <ClInclude Include="..\src\av1\dump.h" />
+    <ClInclude Include="..\src\av1\env.h" />
+    <ClInclude Include="..\src\av1\fg_apply.h" />
+    <ClInclude Include="..\src\av1\fg_apply_tmpl.c" />
+    <ClInclude Include="..\src\av1\filmgrain.h" />
+    <ClInclude Include="..\src\av1\filmgrain_tmpl.c" />
+    <ClInclude Include="..\src\av1\frame.h" />
+    <ClInclude Include="..\src\av1\getbits.h" />
+    <ClInclude Include="..\src\av1\headers.h" />
+    <ClInclude Include="..\src\av1\internal.h" />
+    <ClInclude Include="..\src\av1\intops.h" />
+    <ClInclude Include="..\src\av1\intra_edge.h" />
+    <ClInclude Include="..\src\av1\ipred.h" />
+    <ClInclude Include="..\src\av1\ipred_prepare.h" />
+    <ClInclude Include="..\src\av1\ipred_prepare_tmpl.c" />
+    <ClInclude Include="..\src\av1\ipred_tmpl.c" />
+    <ClInclude Include="..\src\av1\itx.h" />
+    <ClInclude Include="..\src\av1\itx_1d.h" />
+    <ClInclude Include="..\src\av1\itx_tmpl.c" />
+    <ClInclude Include="..\src\av1\levels.h" />
+    <ClInclude Include="..\src\av1\lf_apply.h" />
+    <ClInclude Include="..\src\av1\lf_apply_tmpl.c" />
+    <ClInclude Include="..\src\av1\lf_mask.h" />
+    <ClInclude Include="..\src\av1\log.h" />
+    <ClInclude Include="..\src\av1\loopfilter.h" />
+    <ClInclude Include="..\src\av1\loopfilter_tmpl.c" />
+    <ClInclude Include="..\src\av1\looprestoration.h" />
+    <ClInclude Include="..\src\av1\looprestoration_tmpl.c" />
+    <ClInclude Include="..\src\av1\lr_apply.h" />
+    <ClInclude Include="..\src\av1\lr_apply_tmpl.c" />
+    <ClInclude Include="..\src\av1\mc.h" />
+    <ClInclude Include="..\src\av1\mc_tmpl.c" />
+    <ClInclude Include="..\src\av1\mem.h" />
+    <ClInclude Include="..\src\av1\msac.h" />
+    <ClInclude Include="..\src\av1\obu.h" />
+    <ClInclude Include="..\src\av1\pal.h" />
+    <ClInclude Include="..\src\av1\picture.h" />
+    <ClInclude Include="..\src\av1\picture_pub.h" />
+    <ClInclude Include="..\src\av1\qm.h" />
+    <ClInclude Include="..\src\av1\recon.h" />
+    <ClInclude Include="..\src\av1\recon_tmpl.c" />
+    <ClInclude Include="..\src\av1\ref.h" />
+    <ClInclude Include="..\src\av1\refmvs.h" />
+    <ClInclude Include="..\src\av1\scan.h" />
+    <ClInclude Include="..\src\av1\tables.h" />
+    <ClInclude Include="..\src\av1\thread.h" />
+    <ClInclude Include="..\src\av1\thread_data.h" />
+    <ClInclude Include="..\src\av1\thread_task.h" />
+    <ClInclude Include="..\src\av1\validate.h" />
+    <ClInclude Include="..\src\av1\warpmv.h" />
+    <ClInclude Include="..\src\av1\wedge.h" />
+    <ClInclude Include="..\src\av1\x86_itx_1d.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="..\src\chkstk_msvc.asm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\res\gvg.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
+  </ImportGroup>
+</Project>
