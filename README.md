@@ -1,9 +1,10 @@
 # 🎬 GVG Player
 
-**A video and picture player for Windows, written from scratch in C.**
+**A video and picture player for Windows, written in C.**
 
-GVG Player opens your videos, music and pictures with decoders of its own, written from the published
-standards. It needs no codec packs and no Store extensions. It has no C runtime either:
+GVG Player opens your videos, music and pictures with decoders of its own. Most are written from the
+published standards; the AV1, VP9, VP8 and Opus decoders are ported from their reference decoders
+(see [Licence](#-licence)). It needs no codec packs and no Store extensions. It has no C runtime either:
 the whole player is one `gvg.exe` of about 6 MB that uses only Windows' own system DLLs.
 
 GVG Player is an educational project: it shows how these formats work by decoding them from scratch, and
