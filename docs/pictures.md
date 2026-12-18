@@ -6,6 +6,41 @@ How GVG shows pictures, its own picture decoders, colour management and HDR phot
 
 File paths here are from the repository's top folder (`src/…`, `tests/…`, `tools/…`).
 
+## 🔎 Thumbnails in File Explorer
+
+Windows shows PNG, JPEG and the other common kinds by itself. Once GVG is installed (`gvg --install`) or registered
+(`gvg --register`), these get thumbnails too:
+
+| Kind | Files |
+|---|---|
+| **Photoshop** | .psd, .psb |
+| **SVG** | .svg, .svgz |
+| **Games and textures** | .dds (Windows itself shows only those in BC1 to BC3), .tga, .qoi |
+| **High dynamic range** | .hdr, .pic, and .exr when it's uncompressed |
+| **netpbm** | .pbm, .pgm, .ppm, .pnm, .pam |
+
+- It's the picture the player shows, made smaller. See-through parts stay see-through.
+- An SVG that's all dark or all light gets white or dark behind it, so you can see it on any window.
+- **Files that keep their icon**: those the player can't open either, those over 256 MB, and an SVG that takes more than
+  15 seconds to draw.
+- Another program's thumbnails for one of these types are left alone.
+
+How it's done: the DLL that makes [3D models' thumbnails](models.md#-thumbnails-in-file-explorer) (`src/thumbs.c`) decodes
+them with the player's own decoders (`src/thumbpic.c`), large ones one at a time. SVG is the exception: like
+the player, the DLL has a process of its own draw each one, and stops it when the time is up (see SVG under "Showing
+pictures").
+
+`tests\thumb_check.py` asks for them as Windows does and compares each with what the player decodes, shrunk the same way:
+
+- 🎯 **288 real files** found on one PC (252 of them SVG, the rest DDS, netpbm, OpenEXR and TGA): 287 the same as in the
+  player. The other is a broken SVG, which gets none.
+- The test pictures of every format above (`tests\morepics_check.py`), at 256 and 48 pixels: all the same.
+- 3,900 damaged copies of those gave a thumbnail or none, and none crashed it.
+- Files of a few hundred bytes that say they're 11,000 x 11,000 took up to 3.2 seconds each, and never more than 2.8 GB of
+  memory between them; larger claims are refused at once.
+
+None of the real files was a Photoshop, QOI or Radiance one: those have been tried on the test pictures only.
+
 ## Showing pictures
 
 - **Pictures**: PNG, JPEG, GIF, WebP, HEIC, AVIF, BMP, ICO, CUR, TIFF, netpbm (PBM, PGM, PPM, PAM), QOI, TGA,
@@ -27,6 +62,14 @@ File paths here are from the repository's top folder (`src/…`, `tests/…`, `t
   its own pixels; zoomed in past the window, it is dragged with the mouse. The bottom line says the zoom.
   Animated WebPs, APNGs, HEIC sequences and animated AVIFs play too; an APNG that says how many times it plays
   comes to rest on its last frame, as its specification says.
+
+- **See-through pictures** lie on a checkerboard, so you can see both what's on them and where they're clear: light
+  squares under a dark or colourful drawing, dark ones under a white one. **B** switches to the other. A solid picture has
+  nothing behind it. Which it gets (`image_ground` in `src/image.c`) goes by how well the drawing's edge stands out on each,
+  and a little by the rest of it: a white sticker with a black outline gets the light one, a white plate with black words on
+  it the dark one. An animation keeps the one its first frame with something on it got. It's drawn only in the window: the
+  picture itself, and its thumbnail, stay as they are. `tests/ground_check.py` compares the window's pixels with those it
+  works out itself, 8-bit and in wide colour: all 20 tests within rounding.
 
 ## PNG and APNG
 
@@ -205,11 +248,92 @@ File paths here are from the repository's top folder (`src/…`, `tests/…`, `t
     (RLE, ZIP, PIZ, PXR24, B44, DWA) to OpenEXR's source code, which isn't a published standard, so compressed
     files are refused saying so. (Uncompressed is what SMPTE ST 2065-4's ACES files are.)
   - **SVG** (`src/svg.c`): drawn by Direct2D (Windows 10 1703 and later) at the drawing's own size, scaled up to
-    1024 pixels on its longer side so it stays sharp; .svgz too. Direct2D draws static SVG without text.
+    1024 pixels on its longer side so it stays sharp; .svgz too. Direct2D draws static SVG, and passes over style
+    sheets, so `src/svgstyle.c` puts what a `<style>` says into each element's own `style` first: rules for an element's
+    name, a class or an id. Rules that go by an element's place (`g .a`, `a > b`), `@` rules (but for `@font-face`) and
+    CSS variables aren't followed. Links between a drawing's parts work both ways they're written, SVG 2's `href` and
+    the older `xlink:href` (Direct2D knows only the older one, so the same file turns the one into the other). Three
+    elements Direct2D draws nothing of are put another way too: a `<symbol>` shows wherever the drawing uses it, what's
+    in an `<a>` shows like the rest, and a `<switch>` shows the first of its parts that's for everyone or for your
+    Windows' language. A file with nothing but symbols in it, as websites keep their icons in, shows nothing, as in a
+    browser.
+
+    **Text** Direct2D doesn't draw at all, so `src/svgtext.c` turns each `<text>` into its letters' outlines, which
+    `src/svgfont.c` gets from your PC's fonts, or those packed in the drawing, through Windows' DirectWrite. Lines are
+    centred or end where the drawing says; words in the middle of one can have a font, size, weight or colour of their
+    own; letters go where `x`, `y`, `dx`, `dy` and `rotate` put them, along a path, spaced, or squeezed into a length.
+    Underlines, raised and lowered text, right-to-left scripts, text from top to bottom, emoji in flat colours,
+    outlines, gradients and text as a clip path work too. For a font your PC lacks there's a close relative if we know
+    one (Arial for Helvetica, Verdana for DejaVu Sans), else the next one the drawing names, and at last Times New
+    Roman. Letters that have to be made bold or slanted, of a font that has none such, are made as Edge makes them, and
+    stay as far apart. `tests/svgtext_check.py` draws its texts twice, once with the letters' outlines taken from
+    Windows another way and put in place by the test itself: all 83 the same. Of 2,000 more, with random places, sizes
+    and spans, 1,998 have every letter where Microsoft Edge has it, and the other two where Edge rounded to a whole
+    pixel.
+
+    **Masks, patterns and markers** Direct2D passes over too, so `src/svgeffect.c` does them first. What has a mask is drawn by
+    itself, at the size it comes to on the screen, and so is its mask; the one is taken times the other, pixel by pixel, and put
+    back into the drawing as a picture. What's filled or outlined with a pattern is a picture too: the pattern's tile, drawn
+    once and laid out over the shape. Markers (arrowheads, a chart's dots) become copies of what they show at each corner of
+    their path, turned the way it goes. All three can be inside one another, and on groups, uses, inner drawings, pictures and
+    text. Masks by light or by transparency, in either kind of units; patterns turned, stretched, linked to one another, with a
+    viewBox of their own; markers at the start, the corners and the end, turned with the path, reversed at its start or at a
+    fixed angle, in the line's width or the drawing's units, cut off at their box or not, in the path's own colours
+    (`context-fill`, `context-stroke`). Two things Direct2D gets wrong are put right on the way: it leaves out the opacity of
+    what's painted with a gradient, and the `transform` of an inner `<svg>`. `tests/svgeffect_check.py` draws 96 drawings with
+    them twice, the second time in what Direct2D draws by itself (patterns as copies in a clip, markers as copies put in place
+    by the test, masks as opacities): all the same. Of 1,000 random drawings with them compared with Microsoft Edge, 965 are
+    within 300 of their 524,288 pixels; in the other 35 the most is markers on a part of a path that has no length, the rest the
+    edges of clips, which Edge doesn't smooth. Markers on such parts (a moveto with nothing after it, a line back to where it
+    is) point as SVG 2 says, which isn't always where Edge points them. Of several masks on one element only the first is used.
+    A marker coloured `context-fill` or `context-stroke` where that's a gradient has the gradient in its own units. Drawings
+    that ask for a great many masks, patterns or cut-off markers at a large size (thousands at once, say) get as many as can be
+    drawn in about seven seconds and a few hundred megabytes, the rest left out, so the drawing still comes in time (and a
+    thumbnail within its 1 GB).
+
+    **Filters** (blurs, drop shadows, colour changes, lighting, clouds) aren't in Direct2D's SVG either, so `src/svgfilter.c`
+    works them out, from the Filter Effects 1 specification: all 17 primitives, the three kinds of light, and CSS's functions
+    (`blur()`, `drop-shadow()`, `grayscale()` and the rest), by themselves or in a list with `url()`s. What has a filter is
+    drawn by itself at the size it comes to on the screen, and what comes of the filter is put back as a picture, before its
+    clip, mask and opacity. Where the specification leaves something open, it's done as Microsoft Edge does it, found by
+    trying: a filter with nothing in it hides what it's on, for one, and a link to no filter leaves it as it is.
+    `tests/svgfilter_check.py` draws 77 drawings with filters twice, the second time in plain shapes and colours from the
+    specification's formulas, and compares 7 blurs, clouds and convolutions with pictures it works out itself: all as they
+    should be. Of 480 random drawings with filters compared with Edge, 476 have at most 1% of their pixels clearly different
+    (by more than 32 of 255 levels). Of the other four, one is a mistake of Edge's that we don't follow (a tile as a filter's
+    last step isn't cut to the filter's area, or the filter's left out altogether); two have clouds whose small rounding
+    differences are made large by a light or a table of steps; and in one a displacement goes by colours that are almost
+    clear, of which 8 bits leave little, and there ours is the rougher. Very dark colours blended in linearRGB can be some
+    levels off Edge's. Filters that ask for too much get coarser pixels, and those that aren't done in about seven seconds
+    are left out, so the drawing still comes in time.
+
+    **Drawings and fonts packed in a drawing** (as `data:` addresses) are drawn and used. An SVG that's a picture in
+    another (`src/svgembed.c`) goes through all of the above by itself, with its own ids, styles and fonts, at the size it
+    comes to on the screen, and is put back as a picture; it may hold others, up to 16 deep. How it fits its place is as
+    Microsoft Edge has it, found by trying: one with a `viewBox` goes by its own `preserveAspectRatio`, one without is
+    stretched from its width and height. Fonts come from `@font-face` rules (`src/svgface.c`): TrueType, OpenType, WOFF and
+    WOFF2, which DirectWrite unpacks, and `local()` ones. Which of a family some text gets goes by CSS Fonts 4: its width,
+    slant and weight, then for each character the faces whose `unicode-range` has it, then the next family. Variable fonts
+    follow the text's weight, width, slant and size; `size-adjust`, `ascent-override` and `descent-override` count too.
+    `tests/svgpacked_check.py` draws 69 drawings with them twice, the second time with the picture's shapes in their place or
+    the same font as it's installed: all the same. Of 700 random mixes of fonts, weights, slants, widths and ranges compared
+    with Edge, 686 have the same letters in the same places; in the other 14 several fonts fit a text equally well, CSS
+    leaves open which one it gets, and Edge now and then takes another than GVG. Two settings for variable fonts aren't read (`font-variation-settings`, `font-optical-sizing`). Of 5,800 drawings
+    with damaged fonts or rules every one is drawn, with another font if need be.
+
+    Still missing: a `<foreignObject>` isn't drawn, small capitals aren't small, and fonts made of SVG's own `<glyph>`s aren't
+    used (browsers have dropped those too). A `#view` at the end of a packed drawing's address isn't followed. Nothing a
+    drawing points to outside itself is fetched, fonts among them.
+
+    A few lines of SVG (copies of copies of copies, say) can keep Direct2D busy for hours, and it can't be interrupted.
+    So a second `gvg.exe` does the drawing (`src/svgproc.c`), and the window goes on working meanwhile: you can move on
+    to the next file or close the player, and the drawing stops at once. After 15 seconds, or at 4 GB of memory, it's
+    stopped too, and the player says the drawing would take too long. `tests/svg_check.py` tries this with the worst
+    kinds we know of, and checks that nothing is left running.
   - **Cameras' raw files** go straight to Windows' Raw Image Extension (most are TIFF inside, whose first page is
     only a preview); without the extension, the picture says it needs it.
 
-  `tests/morepics_check.py` writes 160 of these from their specifications and checks every pixel: all as they
+  `tests/morepics_check.py` writes more than 150 of these from their specifications and checks every pixel: all as they
   should be (HDR within one PQ step), and the two meant to be refused refused.
 
 ## Colour management

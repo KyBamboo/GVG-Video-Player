@@ -60,6 +60,59 @@ OUT.mka [--lacing] [--no-cues]` wraps FLAC, MP3, AC-3 or E-AC-3 frames, to
 compare with `--compare --audio OUT.mka --ref-file IN.flac`;
 `tests\audio2mp4.py IN.ac3 OUT.mp4` does the same for AC-3 in MP4.
 
+3D models are checked on their own: `py -3.11 tests\model_check.py` writes STL, OBJ, 3MF, FBX, DXF and STEP
+files of known shape (`tests\model_make.py`), compares what gvg reads from them, then damages every one and
+opens it again (`--only stl,step` for some, `--damaged N` copies of each file, `--seed N` for other damage).
+The test run plays one of each kind too: shown, turned and zoomed, stepped through with the folder's arrows,
+and one cut short. `py -3.11 -I tests\fbx_real.py` checks FBX files from real programs, which aren't in the repository: put
+some in `build\samples\fbx`, or name them. [3D models and drawings](models.md) has the results.
+
+`py -3.11 tests\measure_check.py` opens models in the player's window, whole and cut open, clicks all over them and compares
+every point the player says it measured from with a ray tracer of its own (it needs NumPy, and takes about nine minutes;
+`--only box,hollow` for some, `--step 60` for fewer clicks). Leave the mouse and keyboard alone meanwhile.
+
+`py -3.11 tests\faces_check.py` checks measuring whole faces, edges and holes, in about a minute. It builds shapes whose every
+face it knows and compares the kind, the size and the place GVG finds (`gvg --model-forms FILE` lists them), then clicks at
+them in the window, and at pairs of them, with the distances and angles worked out in the script. If KiCad is installed, it
+compares the round faces of 60 of its STEP parts with the sizes written in the files (`--files 100000` for all of them).
+
+`py -3.11 -I tests\thumb_check.py FOLDER` asks for File Explorer's thumbnail of every model and picture in a folder (with `--broken`, of
+damaged ones, which `model_check.py --keep` leaves in `build\model_tests\damaged`; `--damage N` makes N damaged copies of
+each file itself). `tests\morepics_check.py` leaves pictures for it in `build\morepics`. `py -3.11 tests\assoc_check.py` checks what
+`--register`, `--install` and their opposites write, on a registry file and a Program Files folder made for it, so this PC's
+own stay as they are.
+
+`py -3.11 tests\svgtext_check.py` checks the text in SVGs: it draws each text a second time from its letters' outlines,
+which it gets from Windows another way than the player does (GDI) and puts in place itself, and compares the two.
+
+`py -3.11 tests\svgeffect_check.py` checks masks, patterns and markers in SVGs: it draws each drawing a second time in what
+Direct2D draws by itself (a pattern as copies of its tile in a clip, a marker as copies turned and put in place by the test,
+a mask as an opacity) and compares the two, random patterns and markers too (`--random N`). Then it opens drawings that
+use them in themselves, in one another thousands deep, or a hundred thousand times, at 400 x 200 and 8000 x 4000: each
+has to be drawn within 14 seconds. (Its drawings stay in `build\svgeffect`.)
+
+`py -3.11 tests\svgfilter_check.py` checks filters in SVGs: it draws each drawing a second time in plain shapes and colours
+worked out from Filter Effects 1's formulas (moves, floods, tiles, colour matrices, component transfers, blends, composites,
+flat lighting, CSS's functions), checks blurs, turbulence and a convolution against pictures it works out itself, pixel by
+pixel, and checks that filters that do nothing, or hide what they're on, do as Edge does. Then it opens filters that are
+far too much (blurs and morphologies a billion wide, a million octaves, 3,000 primitives, 190 filters inside one another,
+filters that show themselves) at 400 x 200 and 8000 x 4000: each has to be drawn within 14 seconds. (Its drawings stay in
+`build\svgfilter`.)
+
+`py -3.11 tests\svgpacked_check.py` checks drawings and fonts packed in SVGs: it draws each drawing a second time with the
+packed picture's shapes in their place, or with the same font as it's installed in Windows, and compares the two. It makes
+the WOFF and WOFF2 files from Windows' own fonts as it goes, so none are kept here. Then it opens drawings with pictures in
+pictures without end, which have to be drawn within 14 seconds, and 200 with damaged fonts and `@font-face` rules
+(`--fuzz N`), each of which has to be drawn all the same. (Its drawings stay in `build\svgpacked`.)
+
+`py -3.11 tests\svg_check.py` opens SVGs in the player that Direct2D would draw for hours. It asks the window for an answer
+all the while, moves on to other files, closes the player and ends it, and checks that no process is left behind. (Windows
+open and close on the screen for a minute and a half.)
+
+`py -3.11 tests\ground_check.py` checks what the player puts behind see-through pictures. It makes the pictures, opens each
+in the player, presses B, and compares the window with the pixels it works out itself. (It opens and closes windows for
+about a minute; the pictures and screenshots stay in `build\ground`.)
+
 A DVD-Video folder comes from `tests\mkdvd.py OUT_DIR LPCM.vob DTS.vob`:
 two titles in two title sets, the first two cells long (the second cell's
 clock starting again) across two VOB files, with LPCM and DTS audio in two

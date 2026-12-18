@@ -201,7 +201,7 @@ bool exr_decode(const uint8_t *data, size_t size, RasterImage *out, char *err, s
     int64_t dw_w = (int64_t)h->dw[2] - h->dw[0] + 1, dw_h = (int64_t)h->dw[3] - h->dw[1] + 1;
     int64_t vw_w = (int64_t)h->vw[2] - h->vw[0] + 1, vw_h = (int64_t)h->vw[3] - h->vw[1] + 1;
     if (dw_w < 1 || dw_h < 1 || vw_w < 1 || vw_h < 1 || dw_w > 65535 || dw_h > 65535 || vw_w > 65535 || vw_h > 65535
-        || (h->tiled && (!h->tile_w || !h->tile_h))) {
+        || !raster_fits((uint32_t)dw_w, (uint32_t)dw_h) || (h->tiled && (!h->tile_w || !h->tile_h))) {
         rt_free(h);
         rt_strcpy(err, errcap, "its windows or tiles are out of range");
         return false;

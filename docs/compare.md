@@ -120,6 +120,19 @@ The other picture checks each write raw data that a test script reads and checks
 | `--icc PROFILE IN OUT` | test colours through an ICC profile: their D50 XYZ and their sRGB | `icc_check.py` |
 | `--dds-gpu IN OUT` | a DDS's first surface as Direct3D 11's software rasterizer (WARP) reads it, as float RGBA | `morepics_check.py` |
 
+## 🧊 `gvg --model-info`
+
+```
+gvg --model-info FILE [--dump OUT] 2> report.txt
+```
+
+Prints what a 3D model or drawing holds, as GVG read it: the format and how long reading took, triangles, points and lines,
+its corners, its area and volume, its unit, which way is up, and what was left out. `--dump` writes the triangles and
+lines themselves, which `tests\model_check.py` reads. The exit code is 1 for a file it refuses.
+
+`gvg --model-forms FILE [N]` lists its faces and edges, as measuring sees them: flat, round and how big, where, and of how many
+triangles each (with N, about that many faces and no edges). `tests\faces_check.py` reads it.
+
 ## `mktestvid`
 
 `build\mktestvid.exe` can re-encode a video with Windows' H.264 encoders to

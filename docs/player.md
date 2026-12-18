@@ -120,7 +120,7 @@ File paths here are from the repository's top folder (`src/…`, `tests/…`, `t
   hidden and system files left out. An arrow shows only where there is a file that way, and the folder is
   read again on each step, so files added or deleted meanwhile count. Going through a folder leaves the
   window's size alone, so the arrows stay under the mouse; N and P do the same from the keyboard, and so do
-  Left and Right on a picture. A file that won't open keeps its arrows, to step past it. Not for DVDs (their
+  Left and Right on a picture or a 3D model. A file that won't open keeps its arrows, to step past it. Not for DVDs (their
   folder holds the disc's parts).
 
 ## Music

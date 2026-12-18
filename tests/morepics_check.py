@@ -1002,6 +1002,21 @@ def svg_checks(out):
     basic = ('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50">'
              '<rect x="0" y="0" width="50" height="50" fill="#ff0000"/>'
              '<circle cx="75" cy="25" r="20" fill="rgb(0,0,255)"/></svg>')
+    import base64
+    import ctypes
+    import zlib
+
+    def chunk(kind, d):
+        return struct.pack('>I', len(d)) + kind + d + struct.pack('>I', zlib.crc32(kind + d))
+    green = base64.b64encode(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 4, 4, 8, 2, 0, 0, 0))
+                             + chunk(b'IDAT', zlib.compress((b'\0' + b'\0\xff\0' * 4) * 4)) + chunk(b'IEND', b''))
+    name = ctypes.create_unicode_buffer(85)
+    ctypes.windll.kernel32.LCIDToLocaleName(ctypes.windll.kernel32.GetUserDefaultUILanguage(), name, 85, 0)
+    language = name.value.split('-')[0].encode()  # what a <switch> goes by
+
+    def bar(x, colour, more=b''):
+        return b'<rect x="%d" width="20" height="100" fill="%s" %s/>' % (x, colour, more)
+    red, blue = b'#ff0000', b'#0000ff'
     cases = [
         # name, data, (width, height), [(x, y, (r, g, b, a)) in drawing units, scaled to the size drawn]
         ('svg_basic.svg', basic.encode(), (1024, 512), [(25, 25, (255, 0, 0, 255)), (75, 25, (0, 0, 255, 255)),
@@ -1014,12 +1029,84 @@ def svg_checks(out):
         ('svg_inches.svg', b'<svg xmlns="http://www.w3.org/2000/svg" width="2in" height="1in" viewBox="0 0 2 1">'
                            b'<rect x="1" width="1" height="1" fill="#ffff00"/></svg>', (1024, 512),
          [(1.5, 0.5, (255, 255, 0, 255)), (0.5, 0.5, (None, None, None, 0))]),
+        ('svg_styles.svg', b'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><defs><style type="text/css">'
+                           b'<![CDATA[ /* .r{fill:#000} */ @media print { rect { fill: #111 } } @import "x.css"; '
+                           b'rect{fill:#0000ff}.hide{opacity:0}\n.r, .q , #n{ fill : #ff0000 ; } .r.b{fill:#00ff00}'
+                           b'#top{fill:#ffff00}.imp{fill:#ff00ff !important}.v{fill:var(--x)} g .r{fill:'
+                           b'#222} .u{fill:url("#g")} ]]>'
+                           b'</style><linearGradient id="g"><stop stop-color="#00ffff"/></linearGradient></defs>'
+                           b'<rect class="hide" width="200" height="100"/><rect class="r" width="20" height="100"/>'
+                           b'<rect class="x r&#32;b" x="20" width="20" height="100"/>'
+                           b'<rect class="b r" x="20" width="20" height="100"/>'
+                           b'<rect id="top" class="r" x="40" width="20" height="100"/>'
+                           b'<rect class="r" style="fill:#808080" x="60" width="20" height="100"/>'
+                           b'<rect class="imp" style="fill:#808080" x="80" width="20" height="100"/>'
+                           b"<rect class='v' x='100' width='20' height='100'/><rect class=\"u\" x=\"120\" width=\"20\" height=\"100\"/>"
+                           b'<rect x="140" width="20" height="100" fill="#ffffff"/></svg>', (1024, 512),
+         [(10, 50, (255, 0, 0, 255)), (30, 50, (0, 255, 0, 255)), (50, 50, (255, 255, 0, 255)), (70, 50, (128, 128, 128, 255)),
+          (90, 50, (255, 0, 255, 255)), (110, 50, (0, 0, 255, 255)), (130, 50, (0, 255, 255, 255)), (150, 50, (0, 0, 255, 255)),
+          (180, 50, (0, 0, 0, 0))]),
+        # links as SVG 2 writes them (href) and as 1.1 did (xlink:href); with both, the first counts
+        ('svg_links.svg', b'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><style>.s{opacity:1}</style><defs>'
+                          b'<rect id="r" width="20" height="100" fill="#ff0000"/>'
+                          b'<rect id="b" width="20" height="100" fill="#0000ff"/>'
+                          b'<g id="two"><use href="#r"/></g><linearGradient id="y"><stop stop-color="#ffff00"/>'
+                          b'</linearGradient>'
+                          b'<linearGradient id="l" href="#y"/><radialGradient id="c" href="#y"/></defs>'
+                          b'<use href="#r"/><use x="20" xlink:href="#r" href="#b" xmlns:xlink="http://www.w3.org/1999/xlink"/>'
+                          b'<use href = \'#b\' x="40" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#r"></use>'
+                          b'<use xmlns:xlink="http://www.w3.org/1999/xlink" x="60" xlink:href="#r"/>'
+                          b'<image x="80" width="20" height="100" preserveAspectRatio="none" href="data:image/png;base64,' + green + b'"/>'
+                          b'<rect x="100" width="20" height="100" fill="url(#l)"/>'
+                          b'<rect x="120" width="20" height="100" fill="url(#c)"/>'
+                          b'<use x="140"\n  href="#two"\n/><use class="s" href="#b" style="stroke:none" x="160"/>'
+                          b'<!-- <use href="#r" x="180"/> -->'
+                          b'<a href="#r"/></svg>', (1024, 512),
+         [(10, 50, (255, 0, 0, 255)), (30, 50, (0, 0, 255, 255)), (50, 50, (0, 0, 255, 255)), (70, 50, (255, 0, 0, 255)),
+          (90, 50, (0, 255, 0, 255)), (110, 50, (255, 255, 0, 255)), (130, 50, (255, 255, 0, 255)), (150, 50, (255, 0, 0, 255)),
+          (170, 50, (0, 0, 255, 255)), (190, 50, (0, 0, 0, 0))]),
+        # symbols: drawn where they're used only, fitted and cut to the size given there, though hidden themselves; and
+        # what's in an <a>
+        ('svg_symbols.svg', b'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><svg style="display:none">'
+                            b'<style>.no{display:none}</style><symbol id="s" class="no" viewBox="0 0 10 10">'
+                            b'<rect x="-5" y="-5" width="20" height="20" fill="#ff0000"/>'
+                            b'<rect width="5" height="5" fill="#0000ff"/></symbol>'
+                            b'<symbol id="t" viewBox="0 0 20 10" preserveAspectRatio="none">'
+                            b'<use href="#s" width="10" height="10"/>'
+                            b'<a><use href="#s" x="10" width="10" height="10"/></a></symbol></svg>'
+                            b'<use href="#s" x="10" y="10" width="40" height="80"/>'
+                            b'<use href="#t" x="60" y="20" width="60" height="60"/>'
+                            b'<q:symbol xmlns:q="http://www.w3.org/2000/svg" id="u" viewBox="0 0 1 1">'
+                            b'<q:rect width="1" height="1"/></q:symbol>'
+                            b'<use href="#u" x="130" width="20" height="20" fill="#00ff00"/>'
+                            b'<a href="https://example.invalid/" target="_blank">'
+                            b'<rect x="160" width="20" height="100" fill="#ffff00"/></a></svg>',
+         (1024, 512),
+         [(15, 35, (0, 0, 255, 255)), (45, 35, (255, 0, 0, 255)), (15, 65, (255, 0, 0, 255)), (30, 14, (255, 0, 0, 255)),
+          (30, 6, (0, 0, 0, 0)), (5, 50, (0, 0, 0, 0)),
+          (55, 50, (0, 0, 0, 0)), (65, 30, (0, 0, 255, 255)), (85, 30, (255, 0, 0, 255)), (95, 30, (0, 0, 255, 255)),
+          (115, 70, (255, 0, 0, 255)),
+          (90, 85, (0, 0, 0, 0)), (140, 10, (0, 255, 0, 255)), (140, 30, (0, 0, 0, 0)), (170, 50, (255, 255, 0, 255)),
+          (190, 50, (0, 0, 0, 0))]),
+        # <switch>: the first that's for everyone or for this user's language, and that could be drawn
+        ('svg_switch.svg', b'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><switch>'
+                           b'<foreignObject width="20" height="20">'
+                           b'<div xmlns="http://www.w3.org/1999/xhtml"><a>x</a></div></foreignObject>' + bar(0, red) + bar(0, blue) + b'</switch>'
+                           b'<switch>' + bar(20, blue, b'systemLanguage="xx"') + bar(20, red, b'systemLanguage="yy, %s-ZZ"' % language.upper())
+                           + bar(20, blue) + b'</switch><switch>' + bar(40, blue, b'systemLanguage="%sx,x%s"' % (language, language))
+                           + bar(40, blue, b'requiredExtensions="http://example.invalid/"') + b'<switch>' + bar(40, blue, b'systemLanguage="xx"')
+                           + bar(40, red) + b'</switch>' + bar(40, blue) + b'</switch><switch>' + bar(60, blue, b'systemLanguage="xx"')
+                           + b'</switch><switch><title>t</title><g systemLanguage="xx">' + bar(0, red, b'id="r"') + b'</g></switch>'
+                           b'<use href="#r" x="80"/></svg>', (1024, 512),
+         [(10, 50, (255, 0, 0, 255)), (30, 50, (255, 0, 0, 255)), (50, 50, (255, 0, 0, 255)), (70, 50, (0, 0, 0, 0)),
+          (90, 50, (255, 0, 0, 255))]),
         ('svg_big.svg', b'<svg xmlns="http://www.w3.org/2000/svg" width="8000" height="1000">'
                         b'<rect width="8000" height="1000" fill="#808080"/></svg>', (4096, 512),
          [(4000, 500, (128, 128, 128, 255))]),
         ('svg_text.svg', b'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">'
-                         b'<rect width="200" height="100" fill="white"/><text x="10" y="50">Hello</text></svg>',
-         (1024, 512), [(100, 50, (255, 255, 255, 255))]),
+                         b'<rect width="200" height="100" fill="white"/><text x="10" y="80" fill="red" '
+                         b'font-family="Consolas" font-size="100">\xe2\x96\x88</text><text x="100" y="50">Hello</text></svg>',
+         (1024, 512), [(20, 50, (255, 0, 0, 255)), (55, 80, (255, 0, 0, 255)), (80, 50, (255, 255, 255, 255))]),
     ]
     bad = 0
     for name, data, size, samples in cases:

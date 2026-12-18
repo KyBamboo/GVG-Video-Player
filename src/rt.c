@@ -436,7 +436,9 @@ int rt_vsnprintf(char *buf, size_t cap, const char *fmt, va_list ap)
                 if (!w)
                     w = L"(null)";
                 int avail = (int)(o.end - o.p);
-                int wlen = prec >= 0 ? (int)RT_MIN((size_t)prec, rt_wcslen(w)) : (int)rt_wcslen(w);
+                int wlen = prec >= 0 ? 0 : (int)rt_wcslen(w);
+                while (wlen < prec && w[wlen]) // (it needn't end: no more than `prec` of it is looked at)
+                    wlen++;
                 if (avail > 0 && wlen > 0) {
                     int n = WideCharToMultiByte(CP_UTF8, 0, w, wlen, o.p, avail, NULL, NULL);
                     if (n > 0)
@@ -446,9 +448,9 @@ int rt_vsnprintf(char *buf, size_t cap, const char *fmt, va_list ap)
                 const char *s = va_arg(ap, const char *);
                 if (!s)
                     s = "(null)";
-                int slen = (int)rt_strlen(s);
-                if (prec >= 0 && prec < slen)
-                    slen = prec;
+                int slen = prec >= 0 ? 0 : (int)rt_strlen(s);
+                while (slen < prec && s[slen])
+                    slen++;
                 out_padded(&o, s, slen, width, left, ' ');
             }
             break;
@@ -614,6 +616,26 @@ double rt_atan(double x)
         term = -term * x2;
     }
     return 4 * sum;
+}
+
+double rt_atan2(double y, double x)
+{
+    if (x == 0)
+        return y > 0 ? RT_PI / 2 : y < 0 ? -RT_PI / 2 : 0;
+    double a = rt_atan(y / x);
+    return x > 0 ? a : y < 0 ? a - RT_PI : a + RT_PI;
+}
+
+double rt_asin(double x)
+{
+    x = RT_CLAMP(x, -1.0, 1.0);
+    return rt_atan2(x, rt_sqrt((1 - x) * (1 + x)));
+}
+
+double rt_acos(double x)
+{
+    x = RT_CLAMP(x, -1.0, 1.0);
+    return rt_atan2(rt_sqrt((1 - x) * (1 + x)), x);
 }
 
 // 2^x: the integer part by exponent, the fraction by the series of e^(f ln 2).

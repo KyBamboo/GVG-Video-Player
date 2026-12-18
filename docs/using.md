@@ -41,9 +41,14 @@ gvg [options] [file]
   --display-wide W[,H]    show pictures as for a display in wide colour: SDR white W (scRGB: 1 is 80 cd/m2),
                           headroom H (HDR's peak over SDR white; 1, the default: no HDR) (for tests)
   --switch-title SEC N    play the DVD's N'th title from SEC seconds (for tests)
-gvg --install             copy gvg.exe to Program Files and register it for every user
+  --view NAME             start a 3D model from the front, back, left, right, top, bottom or corner
+  --look NAME             start a 3D model shaded, mesh (its triangles' edges over it) or wires
+  --cut AXIS[,PERCENT]    start a 3D model cut open across x, y or z, that far along it (50, the middle)
+  --orbit SEC DX,DY       turn the model at SEC seconds, as dragging it DX, DY pixels does (for tests)
+  --zoom SEC F,X,Y        zoom the model by F at SEC seconds, the pointer at X, Y (for tests)
+gvg --install             copy gvg.exe to Program Files and register it for every user, with its thumbnails
 gvg --uninstall           remove that copy and its registration
-gvg --register            list this gvg.exe in Windows' Open with and Default apps (this user)
+gvg --register            list this gvg.exe in Windows' Open with and Default apps, with its thumbnails (this user)
 gvg --unregister          take it out again
 ```
 
@@ -57,11 +62,12 @@ other files) to `%ProgramFiles%\GVG Player` and registers that copy for
 every user under HKEY_LOCAL_MACHINE, with an entry in Settings' list of
 installed apps whose uninstaller is `gvg --uninstall`. It asks for
 administrator rights (Windows' UAC prompt: unanswered, it lapses after about
-two minutes and nothing changes). A registration is two file types,
-`GVGPlayer.Media` ("GVG Player media") and `GVGPlayer.Picture` ("GVG Player
-picture"), that open files with that `gvg.exe`, GVG Player's capabilities
-(the Open dialog's media extensions but `.ts` and `.ifo`, 53 of them, and all
-57 of its picture extensions) listed under RegisteredApplications, and the type in each
+two minutes and nothing changes). A registration is three file types,
+`GVGPlayer.Media` ("GVG Player media"), `GVGPlayer.Picture` ("GVG Player
+picture") and `GVGPlayer.Model` ("GVG Player model"), that open files with that
+`gvg.exe`, GVG Player's capabilities (the Open dialog's media extensions but
+`.ts` and `.ifo`, 53 of them, and all 57 of its picture and 7 of its 3D model
+extensions) listed under RegisteredApplications, and the type in each
 extension's OpenWithProgids. It changes no default: Windows leaves that to each user,
 so it then opens Settings at Default apps (GVG Player's own page on Windows
 11). Once installed it removes the installing user's own `--register`
@@ -69,6 +75,18 @@ entries, which would win over the machine's. Run `--install` again from a
 new build to update the installed copy (not while that copy is playing).
 `--register` does the same for the current user alone, with this
 executable's path and no administrator rights.
+
+Both also set up thumbnails of [3D models](models.md#-thumbnails-in-file-explorer)
+and of [pictures Windows has none for](pictures.md#-thumbnails-in-file-explorer)
+in File Explorer. They write `gvg-thumbnails.dll`, which `gvg.exe` has inside it,
+beside that `gvg.exe`, and name it as the thumbnail handler of `.stl`, `.obj`,
+`.3mf`, `.fbx`, `.dxf`, `.step` and `.stp` (a COM class for each format), of
+`.psd`, `.psb`, `.dds`, `.tga`, `.qoi`, `.hdr`, `.pic`, `.exr`, `.pbm`, `.pgm`,
+`.ppm`, `.pnm` and `.pam` (one class for all) and of `.svg` and `.svgz` (another).
+A type that another program has a handler for is left to it, but for Windows' own
+`.3mf` one. `--uninstall` and `--unregister` take all of it away again, and
+`--uninstall` puts Windows' own back. If Windows has the DLL loaded just
+then, it is renamed and goes at the next restart.
 
 ## Keys and mouse
 
@@ -82,6 +100,8 @@ executable's path and no administrator rights.
 | Home                           | back to the start                               |
 | Up / Down, mouse wheel         | volume (on a picture, the wheel zooms)          |
 | +, -, 0, 1; drag (pictures)    | zoom in, out, fit to the window, own pixels; move a zoomed picture |
+| B                              | on a see-through picture: light or dark squares behind it |
+| On a 3D model                  | drag turns it, right-drag moves it, the wheel zooms, 1 to 7 are the standard views, W its look, M measures (again: faces and holes), C cuts it open; all of them are on [its page](models.md) |
 | Volume button, M               | mute                                            |
 | Repeat button, L               | repeat: play the file again when it ends        |
 | Fullscreen button, F, Enter, Alt+Enter, dbl-click | fullscreen (Esc leaves)      |

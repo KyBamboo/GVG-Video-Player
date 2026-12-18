@@ -84,6 +84,9 @@ All decoders are written here, in C, with no CRT.
    Vision's isn't published. ISO 21496-1 gain maps (AVIF and HEIC 'tmap', JPEG APP2) wait on the
    standard's text, which isn't public; Apple's own HEIC gain maps on a
    description of the MakerNote their headroom is kept in.
+10. ~~3D models and drawings: STL, OBJ, 3MF, FBX, DXF and STEP~~, with ~~thumbnails in File Explorer~~ (some pictures' too), ~~measuring and cutting a model open~~. Still to do: FBX's animation and
+   bones, and its version 6 tried on real files; STEP's assembly tree, its
+   dimensions and notes (PMI), and DXF's paper layouts.
 
 ---
 

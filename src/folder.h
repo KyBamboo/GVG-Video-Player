@@ -6,10 +6,12 @@
 #include "rt.h"
 
 // Whether a file of this name is one GVG opens, by its extension: those the Open dialog lists, but .ifo (a DVD's
-// title sets: GVG plays the DVD as a whole). Pictures included.
+// title sets: GVG plays the DVD as a whole). Pictures and 3D models included.
 bool folder_is_media(const wchar_t *name);
 // Whether it's a picture, by its extension (shown, not played)
 bool folder_is_picture(const wchar_t *name);
+// Whether it's a 3D model or a drawing (modelview.h), by its extension
+bool folder_is_model(const wchar_t *name);
 // Whether it's a camera's raw file (a picture Windows' Raw Image Extension renders), by its extension
 bool folder_is_raw(const wchar_t *name);
 

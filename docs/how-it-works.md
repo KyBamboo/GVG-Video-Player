@@ -63,7 +63,7 @@ The window, the picture and sound, subtitles and the music screen.
 | `src/rt.c` | the CRT replacement: mem*, heap, printf-style formatting, log, `___chkstk_ms` |
 | `src/main.c` | entry point, window, input, OSD |
 | `src/player.c` | threads, frame queue, A/V clock, seeking |
-| `src/render.c` | D3D11 swap chain (8-bit sRGB, or scRGB half floats for wide colour), shaders (HDR and wide-gamut video: `ps_yuv_hdr`), GDI-rasterised text (wrapped too), images, rounded shapes, PNG capture |
+| `src/render.c` | D3D11 swap chain (8-bit sRGB, or scRGB half floats for wide colour), shaders (HDR and wide-gamut video: `ps_yuv_hdr`), GDI-rasterised text (wrapped too), images, rounded shapes, checkerboards, PNG capture |
 | `src/nowplaying.c` | the audio-only screen: cover, tags, visualiser, backdrop |
 | `src/subs.c` | subtitles: SRT, ASS/SSA, WebVTT, timed text into ASS events, picture subtitles into picture events; a track read around playback |
 | `src/picsub.c` | picture subtitles: DVD subpicture units (VobSub's setup), Blu-ray PGS display sets |
@@ -73,7 +73,7 @@ The window, the picture and sound, subtitles and the music screen.
 | `src/audio_out.c` | WASAPI shared-mode output |
 | `src/compare.c` | `--compare`: GPU vs software (or MF) check, audio check, benchmark, profiler |
 | `src/folder.c` | the files beside the one open (in Explorer's name order), for the previous and next arrows |
-| `src/assoc.c` | `--register`, `--unregister`, `--install`: GVG Player in Windows' "Open with" lists and Default apps, for the current user or installed for every user |
+| `src/assoc.c` | `--register`, `--unregister`, `--install`: GVG Player in Windows' "Open with" lists and Default apps, and its thumbnails in File Explorer, for the current user or installed for every user |
 
 ### 📦 Files, tracks and backends
 
@@ -214,7 +214,8 @@ The picture decoders and colour management.
 
 | File | What |
 | ---- | ---- |
-| `src/image.c` | picture loading (ours, else WIC), animations, blurred backdrops, accent colours |
+| `src/image_wic.c` | a picture decoded by Windows (WIC), and a file read whole |
+| `src/image.c` | picture loading (ours, else WIC), animations, what goes behind a see-through picture, blurred backdrops, accent colours |
 | `src/png.c`, `src/jpeg.c`, `src/gif.c` | our PNG (with APNG's animation), JPEG (baseline, progressive, Exif orientation) and GIF (with animation) decoders |
 | `src/webp.c` | our WebP decoder: lossy on `vp8.c`, lossless VP8L, ALPH alpha, animation |
 | `src/heif.c` | our HEIF reader (HEIC, AVIF): items, grids, transformations, alpha, colour |
@@ -224,11 +225,46 @@ The picture decoders and colour management.
 | `src/tiff.c` | our TIFF decoder: strips and tiles, LZW, Deflate, PackBits, JPEG, CCITT fax, every photometric |
 | `src/icc.c` | colour management: ICC profiles (matrix/TRC, LUTs), H.273 descriptions, HDR tone mapping, the display's profile, wide colour (advanced colour, SDR white, headroom), gain maps applied |
 | `src/gainmap.c` | gain-mapped HDR photos (Ultra HDR JPEG): the gain map found (XMP directory, MPF), its hdrgm metadata, the spec's weight and arithmetic |
-| `src/raster.c` | what the simpler picture decoders give back (8/16-bit RGBA, or HDR as 16-bit PQ), primaries to BT.709 |
+| `src/raster.c` | which of the simpler picture decoders takes a file, and what they give back (8/16-bit RGBA, or HDR as 16-bit PQ); primaries to BT.709 |
 | `src/pnm.c`, `src/qoi.c`, `src/tga.c`, `src/radiance.c` | netpbm, QOI, TGA and Radiance HDR decoders |
 | `src/dds.c` | DDS: uncompressed formats, BC1-BC7 (BPTC's tables as Khronos publishes them) |
 | `src/psd.c`, `src/exr.c` | Photoshop's merged image; uncompressed OpenEXR |
 | `src/svg.c` | SVG through Direct2D (its methods called through their vtables) |
+| `src/svgstyle.c` | what Direct2D passes over in an SVG, put the way it takes it: style sheets into the elements' `style` attributes, SVG 2's `href` into `xlink:href`, `<symbol>`, `<a>` and `<switch>` into elements it draws, text into outlines |
+| `src/svgtext.c`, `src/svgtext.h` | an SVG's text as its letters' outlines: which characters there are, the style around them, where each letter goes (SVG 2's text layout), textPath, underlines |
+| `src/svgeffect.c`, `src/svgeffect.h` | an SVG's masks, patterns, markers and filters, and the opacity of gradient paints: the drawing written anew, masked, patterned and filtered parts and the drawings packed in it drawn by themselves and put back as pictures, markers as copies at their path's corners |
+| `src/svgfilter.c`, `src/svgfilter.h` | an SVG's filters (Filter Effects 1): the 17 primitives, the three lights and CSS's filter functions, worked out in 8-bit pixels in sRGB or linearRGB, each only as far as it's needed |
+| `src/svgtree.c`, `src/svgtree.h` | an SVG read into a tree for that: elements, their attributes and styles as handed down, links by id, each element's box (SVG 2's bounding box), a path's corners and directions for markers |
+| `src/svggeom.c`, `src/svggeom.h` | lengths, transforms, viewBoxes and paths as an SVG's attributes write them; `src/svgpicture.c`, `src/svgpicture.h`: pixels put into an SVG as PNG tiles (packed with fixed Huffman codes) |
+| `src/svgfont.c`, `src/svgfont.h` | fonts for that, through DirectWrite (its methods called through their vtables): found by name, installed or packed in the drawing (each of those in a collection of its own), text put on a line, outlines, letters made bold or slanted, and emoji's colours |
+| `src/svgface.c`, `src/svgface.h` | an SVG's `@font-face` rules: where each font is from, and which of a family some text gets (CSS Fonts 4) |
+| `src/svgembed.c`, `src/svgembed.h` | `data:` addresses, and SVGs that are pictures in another: how large they are and how they fit their place |
+| `src/thumbpic.c` | a picture's thumbnail for File Explorer: decoded, shrunk; an SVG's, in the `gvg.exe` that draws it |
+| `src/svgproc.c`, `src/svgproc.h` | an SVG drawn by a second `gvg.exe` (`--draw-svg`), for the player and for thumbnails: shared memory between the two, a time and a memory limit, and stopping it early |
+
+### 🧊 3D models
+
+The readers, what they share, and the view ([3D models and drawings](models.md) says what each reads).
+
+| File | What |
+| ---- | ---- |
+| `src/model.c` | what the model readers share: growing lists of points, triangles and lines, normals, filled polygons, textures, numbers and text, files beside the one open; `--model-info` |
+| `src/modelview.c` | a model in the window: loading on a thread, the Direct3D drawing, the camera, the standard views, what the bottom bar says |
+| `src/modelcut.c`, `src/shells.c` | a model cut open: the solids' cut faces and their outline; which parts of a model are solids |
+| `src/modelmeasure.c` | measuring: the corner, edge or place on a face under the mouse, the line between two of them and how long it is |
+| `src/modelshapes.c` | measuring faces, edges and holes: the one under the mouse in colour, how big it is, how far from the other or at what angle |
+| `src/forms.c` | what a model's faces and edges are, worked out from its triangles and lines: flat, straight, circles, cylinders, cones, balls, rings; the distance or angle between two; `--model-forms` |
+| `src/thumbs.c`, `src/thumbs.h` | `gvg-thumbnails.dll`, which goes inside `gvg.exe`: File Explorer's thumbnails of models, drawn by `src/modelview.c`, and of pictures (`src/thumbpic.c`) |
+| `src/stl.c`, `src/obj.c` | STL, binary and text; OBJ with its materials |
+| `src/threemf.c`, `src/zip.c`, `src/xml.c` | 3MF, and the small zip and XML readers it needs |
+| `src/fbx_tree.c`, `src/fbx.c` | FBX: the file's records, binary and text; its objects, where each one is, materials and pictures |
+| `src/dxf.c`, `src/dxf_text.c` | DXF: tables, blocks and entities; TEXT and MTEXT |
+| `src/step.c` | STEP: the file's items, units, colours, assemblies, what to show |
+| `src/step_geom.c`, `src/step_face.c` | STEP's curves and surfaces; its trimmed faces into triangles |
+| `src/nurbs.c` | B-spline and NURBS curves and surfaces |
+| `src/cdt.c` | constrained Delaunay triangulation: outlines with holes into triangles |
+| `src/glyphs.c` | letters of Windows' fonts as triangles, for DXF's text |
+| `src/vec3.h` | vectors and placements |
 
 ### 🛠️ Building
 
@@ -301,6 +337,7 @@ The test run, the test encoders and the checks ([Testing](testing.md) says how t
 | `tests/icc_make.py`, `tests/icc_check.py` | 40 ICC profiles written from the ICC specification (and Windows' own two), 4,479 colours through a reference transform, 68 pictures carrying them (PNG iCCP/sRGB/gAMA/cHRM/cICP with PQ and HLG, JPEG APP2, WebP ICCP); the check runs ours (`gvg --icc`, `gvg --decode --colour`) against them |
 | `tests/gainmap_enc.py` | an Ultra HDR writer from Google's spec (on `jpeg_enc.py`): 66 gain-mapped JPEGs (1 and 3-channel maps, every size ratio, sRGB and P3, every XMP form, MPF-only, padding, invalid metadata) with what they mean; `check` reckons each at headrooms 1-16 from the spec's formulas and compares ours (`gvg --decode --wide H`) |
 | `tests/hdrvideo_check.py`, `tests/avif_to_ivf.py` | HDR and wide-gamut video: the renderer's test frame (`--video-pattern`) in PQ, HLG and BT.2020 SDR, on SDR and in wide colour, against its own reckoning from ST 2084, BT.2100, BT.1886 and the primaries (8-bit screenshots and the scRGB read back); an HDR AVIF's AV1 as IVF video |
+| `tests/ground_check.py` | what's behind see-through pictures in the window (light or dark squares), zoomed, animated, with pages and in wide colour too, against the pixels it works out itself |
 | `tests/wide_check.py` | wide colour on `icc_make.py`'s pictures: `gvg --decode --wide H` against the 8-bit conversion and, for PQ and HLG, against its own reckoning from the standards at a headroom of 4; the viewer's scRGB frames (`--display-wide`) against its 8-bit ones |
 | `tests/heifseq_mux.py`, `tests/heifseq_check.py` | a muxer of HEIF image sequences (HEIC and AVIF, from conformance streams: alpha tracks, sample tables of every kind, edit lists, brands) writing 45 files; the check compares what each shows, every frame and alpha plane (`gvg --seq-yuv`) with the stream decoded as video, durations and plays |
 | `tests/mjpeg_clips.py` | Motion JPEG AVIs (4:2:0, without Huffman tables, 4:2:2, interlaced fields) from the JPEG encoder |
@@ -316,6 +353,17 @@ The test run, the test encoders and the checks ([Testing](testing.md) says how t
 | `tests/prores_check.py` | ProRes: the made-up frames' coefficients, quantization indices and alpha exactly, samples as RDD 36's; FFmpeg (a black box) on them and on real files; the player on both, frame for frame |
 | `tests/ogg_chain_check.py` | chained Ogg files: Opus links (random CELT frames, mono and stereo), a minimal Vorbis link at 44.1 kHz, two Theora clips of different sizes; each chain against its parts, from the start and after a seek |
 | `tests/theora_enc.py`, `tests/theora_check.py` | a Theora encoder written from the specification (every mode, token and run form, 4:2:0/4:2:2/4:4:4, offset picture regions, repeats, Ogg pages) that reconstructs as a decoder must; the check compares ours with it, after a seek too, and with Windows' Theora decoder (`--mf`) |
+| `tests/thumb_check.py` | thumbnails asked of the DLL as File Explorer does: their size and what's in them (a picture's against the player's decoding), several at once, and damaged files |
+| `tests/svgtext_check.py` | text in SVGs: each one drawn again from its letters' outlines, taken through GDI and put in place by the test, and compared |
+| `tests/svgeffect_check.py` | masks, patterns, markers and see-through gradients in SVGs: each drawing drawn again in what Direct2D draws by itself and compared; then ones that use them without end or far too often, which have to be done in time |
+| `tests/svgfilter_check.py` | filters in SVGs: each drawing drawn again in shapes and colours worked out from the spec's formulas, blurs, turbulence and convolutions against pictures the test works out; then filters far too large, deep or many, which have to be done in time |
+| `tests/svgpacked_check.py` | drawings and fonts packed in SVGs: each drawing drawn again with the picture's shapes in their place, or the same font as it's installed; then far too many pictures in pictures, and damaged fonts |
+| `tests/svg_check.py` | SVGs that would take hours: the window has to go on answering, the drawing has to be given up in time, and nothing may be left running |
+| `tests/assoc_check.py`, `tests/assoctest.c` | what `--register`, `--install` and their opposites leave in the registry and on disk, tried on a registry file and a folder of their own |
+| `tests/fbx_real.py` | FBX files from real programs, read a second time by a reader of its own: every triangle of gvg's against the polygon it came from |
+| `tests/model_make.py`, `tests/model_check.py` | writers for STL, OBJ, 3MF, FBX, DXF and STEP; the check writes models of known shape, compares the triangles, size, area, volume and colours gvg reads, then damages each file and opens it again |
+| `tests/measure_check.py` | measuring and cutting in the window: clicks all over models of known shape, against a ray tracer of its own; the cut faces' colours, the keys, the slider |
+| `tests/faces_check.py` | measuring faces, edges and holes: shapes whose every face is known, in files and clicked at in the window, one and two at a time; the round faces of KiCad's parts against the sizes in their STEP files |
 | `tests/png_check.py` | writes 540 PNGs of every kind (and damaged ones) and checks our decoder against Windows' with `gvg --compare-image` |
 | `tests/avi_check.py` | checks the AVI reader, frame by frame and sample by sample, against the streams' other containers |
 | `tests/mp42ts.py` | remuxes MP4 or raw MPEG video into MPEG transport streams (test material) |

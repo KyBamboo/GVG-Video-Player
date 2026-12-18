@@ -721,6 +721,48 @@ if (Test-Path "$mjpegdir\mjpeg_fields.avi") {
     $scenarios['mjpegfields'] = @{ args = @('--quit-after', '1.5', '--shot', '0.5', '{shot}', "$mjpegdir\mjpeg_fields.avi"); expect = @('video via GVG Motion JPEG', 'frames shown') }
 }
 $scenarios['picgif'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$picdir\c.gif"); expect = @('image: GIF (3 frames)', 'via GVG GIF', 'an animation of 3 frames') }
+# 3D models and drawings, one of each kind (tests\model_make.py; what's in them is checked by tests\model_check.py):
+# shown, turned and zoomed, with their edges only, the folder's next one, and one cut short with a picture after it
+$models = Join-Path $media 'models'
+$fbxsamples = Join-Path $root 'build\samples\fbx\three'
+if ($python -and -not (Test-Path "$models\c toys.fbx")) { & py -3.11 (Join-Path $PSScriptRoot 'model_make.py') $models }
+if (Test-Path "$models\c toys.fbx") {
+    $show = @('--quit-after', '2', '--shot', '1.2', '{shot}')
+    $scenarios['modelstl'] = @{ args = $show + "$models\a ring.stl"; expect = @('model: STL (binary)', 'model: shown: STL', '2,304 triangles') }
+    $scenarios['modelobj'] = @{ args = $show + "$models\b cube.obj"; expect = @('model: shown: OBJ', '1 textures') }
+    $scenarios['model3mf'] = @{ args = $show + "$models\c boxes.3mf"; expect = @('model: shown: 3MF', 'mm') }
+    $scenarios['modelfbx'] = @{ args = $show + "$models\c toys.fbx"; expect = @('model: shown: FBX 7.4 (binary)', '2,328 triangles', 'cm', '1 textures') }
+    if (Test-Path "$fbxsamples\monkey_embedded_texture.fbx") { # (from three.js's examples; tests\fbx_real.py checks it and others)
+        $scenarios['modelfbxreal'] = @{ args = $show + "$fbxsamples\monkey_embedded_texture.fbx"; expect = @('model: shown: FBX 7.4 (binary)', '970 triangles', '1 textures') }
+    }
+    $scenarios['modeldxf'] = @{ args = $show + "$models\d plate.dxf"; expect = @('model: shown: DXF', '(face-on)') }
+    $scenarios['modelstep'] = @{ args = $show + "$models\e plate.step"; expect = @('model: shown: STEP (AP214)') }
+    $scenarios['modelturn'] = @{ args = @('--view', 'front', '--look', 'mesh', '--orbit', '0.6', '200,120', '--zoom', '0.8', '2,600,400') + $show + "$models\e plate.step"; expect = @('model: shown: STEP (AP214)') }
+    $scenarios['modelcut'] = @{ args = @('--cut', 'x,40') + $show + "$models\e plate.step"; expect = @('5068 of its triangles make solids, 0 more uneven ones, 0 are open surfaces', 'model: shown: STEP (AP214)') } # (tests\measure_check.py checks the cuts and the measuring, tests\faces_check.py measuring whole faces)
+    $scenarios['modelnext'] = @{ args = @('--next-file', '0.8', '--quit-after', '2.5', '--shot', '2', '{shot}', "$models\a ring.stl"); expect = @('nav: next file', 'b cube.obj', 'model: shown: OBJ') }
+    $scenarios['modelbad'] = @{ args = $show + "$models\f cut short.stp"; expect = @('open failed: ', 'no solids or surfaces') }
+    $scenarios['modelbadnext'] = @{ args = @('--next-file', '0.8', '--quit-after', '2.5', '--shot', '2', '{shot}', "$models\f cut short.stp"); expect = @('open failed: ', 'nav: next file', 'g picture.png', 'via GVG PNG') }
+}
+# SVGs (tests\svg_check.py writes them, and checks that the window answers meanwhile): one drawn at once, one with text, one
+# with a mask, a pattern and an arrowhead (tests\svgeffect_check.py checks those in detail), one with filters
+# (tests\svgfilter_check.py checks those), one with a font and a drawing packed in it (tests\svgpacked_check.py), one that
+# would take hours, shown as being opened and given up after 15 seconds, and the next file while it's drawn; a broken one
+$svgdir = Join-Path $media 'svg'
+if ($python -and -not (Test-Path "$svgdir\i half clear.svg")) { & py -3.11 (Join-Path $PSScriptRoot 'svg_check.py') --make $svgdir }
+if (Test-Path "$svgdir\f effects.svg") {
+    $scenarios['svg'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$svgdir\a styled.svg"); expect = @('image: SVG (100 x 100, drawn at 1024 x 1024)', 'via Direct2D') }
+    $scenarios['svgtext'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$svgdir\e text.svg"); expect = @('image: SVG (100 x 100, drawn at 1024 x 1024)', 'via Direct2D') }
+    $scenarios['svgeffects'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$svgdir\f effects.svg"); expect = @('image: SVG (100 x 100, drawn at 1024 x 1024)', 'via Direct2D') }
+    $scenarios['svgfilters'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$svgdir\g filters.svg"); expect = @('image: SVG (100 x 100, drawn at 1024 x 1024)', 'via Direct2D') }
+    if (Test-Path "$svgdir\h packed.svg") { $scenarios['svgpacked'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$svgdir\h packed.svg"); expect = @('image: SVG (100 x 100, drawn at 1024 x 1024)', 'via Direct2D') } }
+    # (a see-through one: what's behind it is checked by tests\ground_check.py)
+    $scenarios['clear'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$svgdir\c plain.svg"); expect = @('image: see-through: on a light ground', 'via Direct2D') }
+    $scenarios['svgslow'] = @{ args = @('--quit-after', '17.5', '--shot', '2', '{shot}', "$svgdir\b copies.svg"); expect = @('loading goes on behind the window', 'open failed: it would take too long to draw') }
+    $scenarios['svgslowshown'] = @{ args = @('--quit-after', '17.5', '--shot', '17', '{shot}', "$svgdir\b copies.svg"); expect = @('open failed: it would take too long to draw') }
+    $scenarios['svgslownext'] = @{ args = @('--next-file', '1', '--quit-after', '2.5', '--shot', '2', '{shot}', "$svgdir\b copies.svg"); expect = @('loading goes on behind the window', 'nav: next file', 'image: not waited for: stopped', 'c plain.svg', 'via Direct2D') }
+    $scenarios['svgslowquit'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$svgdir\b copies.svg"); expect = @('image: not waited for: stopped') }
+    $scenarios['svgbroken'] = @{ args = @('--quit-after', '1.5', '--shot', '1', '{shot}', "$svgdir\d broken.svg"); expect = @('open failed: the drawing is broken') }
+}
 $scenarios['videonext'] =@{ args = @('--next-file', '1', '--quit-after', '2.5', '--shot', '2', '{shot}', (Join-Path $media 'av.mp4')); expect = @('nav: next file', 'av.ts', 'frames shown') }
 if ($HevcFile) {
     $scenarios['hevc'] = @{ args = @('--quit-after', '4', '--shot', '3', '{shot}', $HevcFile); expect = @('video via GVG HEVC', 'frames shown') }

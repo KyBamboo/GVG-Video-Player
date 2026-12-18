@@ -84,6 +84,9 @@ double rt_exp2(double x);
 double rt_log2(double x);           // x > 0
 double rt_pow(double x, double y);  // x > 0 (0 otherwise)
 double rt_atan(double x);
+double rt_atan2(double y, double x); // -pi..pi; 0 for (0, 0)
+double rt_asin(double x);            // (x clamped to -1..1)
+double rt_acos(double x);
 
 // Format a time in 100 ns units as "m:ss" or "h:mm:ss".
 void rt_format_time(char *buf, size_t cap, int64_t hns, bool force_hours);

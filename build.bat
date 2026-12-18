@@ -28,10 +28,19 @@ set SRC=src\main.c src\player.c src\render.c src\audio_out.c src\media.c src\med
  src\av1\picture.c src\av1\qm.c src\av1\ref.c src\av1\refmvs.c src\av1\scan.c src\av1\tables.c ^
  src\av1\thread_task.c src\av1\thread_win32.c src\av1\warpmv.c src\av1\wedge.c src\av1\x86_cdef.c src\av1\x86_mc.c src\av1\x86_lf.c ^
  src\av1\x86_itx.c src\av1\x86_lr.c src\av1\x86_ipred.c src\av1\x86_comp.c src\av1\x86_fg.c ^
- src\tags.c src\image.c src\png.c src\jpeg.c src\gif.c src\webp.c src\heif.c src\heifseq.c src\hevc_still.c src\bmp.c src\tiff.c src\icc.c src\gainmap.c src\raster.c src\pnm.c src\qoi.c src\tga.c src\radiance.c src\dds.c src\psd.c src\exr.c src\svg.c src\folder.c src\spectrum.c src\nowplaying.c src\subs.c src\subrender.c src\picsub.c src\compare.c src\assoc.c src\rt.c
+ src\tags.c src\image.c src\image_wic.c src\png.c src\jpeg.c src\gif.c src\webp.c src\heif.c src\heifseq.c src\hevc_still.c src\bmp.c src\tiff.c src\icc.c src\gainmap.c src\raster.c src\pnm.c src\qoi.c src\tga.c src\radiance.c src\dds.c src\psd.c src\exr.c src\svg.c src\svgstyle.c src\svgtext.c src\svgfont.c src\svgface.c src\svggeom.c src\svgtree.c src\svgeffect.c src\svgfilter.c src\svgpicture.c src\svgembed.c src\svgproc.c src\model.c src\cdt.c src\stl.c src\obj.c src\zip.c src\xml.c src\threemf.c src\fbx.c src\fbx_tree.c src\nurbs.c src\glyphs.c src\dxf.c src\dxf_text.c src\step.c src\step_geom.c src\step_face.c src\modelview.c src\modelcut.c src\modelmeasure.c src\modelshapes.c src\shells.c src\forms.c src\thumbpic.c src\folder.c src\spectrum.c src\nowplaying.c src\subs.c src\subrender.c src\picsub.c src\compare.c src\assoc.c src\rt.c
 
-rem The icon and version information (res\gvg.ico comes from tools\make_icon.py).
-windres res\gvg.rc -O coff -o build\gvg_res.o
+rem File Explorer's thumbnails of 3D models and of pictures Windows has none for: a DLL that goes into gvg.exe as a
+rem resource (res\gvg.rc), which writes it out when it registers (src\assoc.c). So it comes first.
+windres res\gvgthumb.rc -O coff -o build\gvgthumb_res.o
+if errorlevel 1 exit /b 1
+gcc %CFLAGS% -DGVG_THUMBS -shared src\thumbs.c src\thumbpic.c src\svgproc.c src\raster.c src\pnm.c src\qoi.c src\tga.c src\radiance.c src\dds.c src\psd.c src\exr.c src\modelview.c src\modelcut.c src\modelmeasure.c src\modelshapes.c src\shells.c src\forms.c src\model.c src\cdt.c src\stl.c src\obj.c src\zip.c src\xml.c src\threemf.c src\fbx.c src\fbx_tree.c src\nurbs.c src\glyphs.c src\dxf.c src\dxf_text.c src\step.c src\step_geom.c src\step_face.c src\inflate.c src\image_wic.c src\render.c src\icc.c src\gainmap.c src\jpeg.c src\rt.c build\gvgthumb_res.o -o build\gvgthumb.dll -nostdlib -nostartfiles ^
+ -Wl,--entry=DllEntry -Wl,--gc-sections -lkernel32 -luser32 -lgdi32 -lole32 -ladvapi32 -ld3d11 -ldxgi -ld3dcompiler_47 -ldxguid -luuid
+if errorlevel 1 exit /b 1
+echo built build\gvgthumb.dll
+
+rem The icon, the version information and that DLL (res\gvg.ico comes from tools\make_icon.py).
+windres res\gvg.rc -I build -O coff -o build\gvg_res.o
 if errorlevel 1 exit /b 1
 
 gcc %CFLAGS% %SRC% build\gvg_res.o -o build\gvg.exe %LDFLAGS% %LIBS%
@@ -44,6 +53,12 @@ gcc %CFLAGS% tools\mktestvid.c src\rt.c -o build\mktestvid.exe -nostdlib -nostar
  -lkernel32 -luser32 -lgdi32 -lshell32 -lole32 -lmfplat -lmf -lmfreadwrite -lmfuuid -luuid
 if errorlevel 1 exit /b 1
 echo built build\mktestvid.exe
+
+rem src\assoc.c (--register, --install) on a registry and a Program Files of its own, for tests\assoc_check.py
+gcc %CFLAGS% tests\assoctest.c src\image_wic.c src\rt.c build\gvg_res.o -o build\assoctest.exe -nostdlib -nostartfiles ^
+ -Wl,--entry=at_entry -Wl,--subsystem,console -Wl,--gc-sections -lkernel32 -luser32 -lshell32 -lole32 -ladvapi32 -luuid
+if errorlevel 1 exit /b 1
+echo built build\assoctest.exe
 
 rem Windows' WMA decoder as an oracle for the probes in tools\wmaprobe (a DLL
 rem their Python scripts load; not part of the player).

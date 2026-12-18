@@ -42,7 +42,8 @@ typedef struct Renderer {
     uint32_t width, height;
 
     ID3D11VertexShader *vs;
-    ID3D11PixelShader *ps_yuv, *ps_rgb, *ps_solid, *ps_mask, *ps_triangle, *ps_ellipse, *ps_rrect, *ps_image;
+    ID3D11PixelShader *ps_yuv, *ps_rgb, *ps_solid, *ps_mask, *ps_triangle, *ps_ellipse, *ps_rrect, *ps_image,
+        *ps_checks;
     // Wide colour (renderer_set_wide): the swap chain is scRGB (half floats, linear, BT.709's primaries). Everything
     // is drawn as before but into enc_tex (half floats, sRGB-encoded, so blending is as it was), whose values may go
     // beyond 0..1 (wide-gamut and HDR pictures); renderer_end takes it to linear light at sdr_white (ps_scrgb).
@@ -117,6 +118,9 @@ void renderer_fill_rect(Renderer *r, float x, float y, float w, float h, float r
 // many pixels (for shadows and glows), drawing beyond the rectangle as needed.
 void renderer_fill_rounded(Renderer *r, float x, float y, float w, float h, float radius, float softness, float red,
                            float green, float blue, float alpha);
+
+// A checkerboard of two greys, its squares `size` pixels, the first of them (the grey `a`) at the rectangle's top left
+void renderer_fill_checks(Renderer *r, float x, float y, float w, float h, float size, float a, float b);
 
 // `pixels`: premultiplied BGRA, top-down rows. Replaces what `img` held.
 bool renderer_image_set(Renderer *r, ImageSprite *img, const uint32_t *pixels, uint32_t width, uint32_t height);

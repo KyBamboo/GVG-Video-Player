@@ -45,6 +45,8 @@ typedef struct ImageAnim {
 // first; past the last, the first). False with why in err.
 bool image_load_file(const wchar_t *path, uint32_t max_dim, int page, Image *out, char *format, size_t fcap,
                      const char **decoder, char *err, size_t errcap, ImageAnim *anim);
+// Whether image_load_file may take seconds over it: an SVG, going by how the file starts. (svgproc_stop cuts it short.)
+bool image_may_be_slow(const wchar_t *path);
 // The animation's next frame into frame (its pixels replaced), and how long it shows; false (done set) once it has
 // played as many times as it says, or if a frame wouldn't decode
 bool image_anim_next(ImageAnim *a, Image *frame, int *delay_ms);
@@ -70,6 +72,20 @@ bool image_decode_wic_frame(const uint8_t *data, size_t size, int index, uint16_
 
 // A size x size copy of the middle square of `src`, blurred: a backdrop.
 void image_blurred(const Image *src, uint32_t size, int radius, Image *out);
+
+// What a picture needs behind it: nothing if it's solid; if it's see-through, a light ground or a dark one, whichever
+// what's on it can be seen better against (a dark drawing needs a light one; light if it's all the same)
+typedef enum ImageGround {
+    GROUND_NONE,  // solid
+    GROUND_EMPTY, // see-through all over: nothing on it to go by
+    GROUND_LIGHT,
+    GROUND_DARK,
+} ImageGround;
+
+// The greys of the two grounds' checks (sRGB, 0..1)
+extern const float ground_greys[2][2]; // light, dark
+
+ImageGround image_ground(const Image *im);
 
 // The picture's most vivid colour, brightened to stand out on a dark
 // background (0..1 RGB). Returns false for a picture without colour.

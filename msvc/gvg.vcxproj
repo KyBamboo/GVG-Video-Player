@@ -38,6 +38,9 @@
     <TargetName>gvg</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(OutDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EntryPointSymbol>gvg_entry</EntryPointSymbol>
@@ -167,6 +170,7 @@
     <ClCompile Include="..\src\av1\x86_fg.c" />
     <ClCompile Include="..\src\tags.c" />
     <ClCompile Include="..\src\image.c" />
+    <ClCompile Include="..\src\image_wic.c" />
     <ClCompile Include="..\src\png.c" />
     <ClCompile Include="..\src\jpeg.c" />
     <ClCompile Include="..\src\gif.c" />
@@ -187,6 +191,40 @@
     <ClCompile Include="..\src\psd.c" />
     <ClCompile Include="..\src\exr.c" />
     <ClCompile Include="..\src\svg.c" />
+    <ClCompile Include="..\src\svgstyle.c" />
+    <ClCompile Include="..\src\svgtext.c" />
+    <ClCompile Include="..\src\svgfont.c" />
+    <ClCompile Include="..\src\svgface.c" />
+    <ClCompile Include="..\src\svggeom.c" />
+    <ClCompile Include="..\src\svgtree.c" />
+    <ClCompile Include="..\src\svgeffect.c" />
+    <ClCompile Include="..\src\svgfilter.c" />
+    <ClCompile Include="..\src\svgpicture.c" />
+    <ClCompile Include="..\src\svgembed.c" />
+    <ClCompile Include="..\src\svgproc.c" />
+    <ClCompile Include="..\src\model.c" />
+    <ClCompile Include="..\src\cdt.c" />
+    <ClCompile Include="..\src\stl.c" />
+    <ClCompile Include="..\src\obj.c" />
+    <ClCompile Include="..\src\zip.c" />
+    <ClCompile Include="..\src\xml.c" />
+    <ClCompile Include="..\src\threemf.c" />
+    <ClCompile Include="..\src\fbx.c" />
+    <ClCompile Include="..\src\fbx_tree.c" />
+    <ClCompile Include="..\src\nurbs.c" />
+    <ClCompile Include="..\src\glyphs.c" />
+    <ClCompile Include="..\src\dxf.c" />
+    <ClCompile Include="..\src\dxf_text.c" />
+    <ClCompile Include="..\src\step.c" />
+    <ClCompile Include="..\src\step_geom.c" />
+    <ClCompile Include="..\src\step_face.c" />
+    <ClCompile Include="..\src\modelview.c" />
+    <ClCompile Include="..\src\modelcut.c" />
+    <ClCompile Include="..\src\modelmeasure.c" />
+    <ClCompile Include="..\src\modelshapes.c" />
+    <ClCompile Include="..\src\shells.c" />
+    <ClCompile Include="..\src\forms.c" />
+    <ClCompile Include="..\src\thumbpic.c" />
     <ClCompile Include="..\src\folder.c" />
     <ClCompile Include="..\src\spectrum.c" />
     <ClCompile Include="..\src\nowplaying.c" />
@@ -210,6 +248,7 @@
     <ClInclude Include="..\src\bits.h" />
     <ClInclude Include="..\src\bmp.h" />
     <ClInclude Include="..\src\cabac.h" />
+    <ClInclude Include="..\src\cdt.h" />
     <ClInclude Include="..\src\celt.h" />
     <ClInclude Include="..\src\celt_tables.h" />
     <ClInclude Include="..\src\dds.h" />
@@ -218,13 +257,17 @@
     <ClInclude Include="..\src\dts_tables.h" />
     <ClInclude Include="..\src\dv.h" />
     <ClInclude Include="..\src\dvd.h" />
+    <ClInclude Include="..\src\dxf.h" />
     <ClInclude Include="..\src\eac3_tables.h" />
     <ClInclude Include="..\src\exr.h" />
+    <ClInclude Include="..\src\fbx.h" />
     <ClInclude Include="..\src\flac.h" />
     <ClInclude Include="..\src\flv.h" />
     <ClInclude Include="..\src\folder.h" />
+    <ClInclude Include="..\src\forms.h" />
     <ClInclude Include="..\src\gainmap.h" />
     <ClInclude Include="..\src\gif.h" />
+    <ClInclude Include="..\src\glyphs.h" />
     <ClInclude Include="..\src\h263.h" />
     <ClInclude Include="..\src\h263_tables.h" />
     <ClInclude Include="..\src\h264.h" />
@@ -248,6 +291,9 @@
     <ClInclude Include="..\src\mdct.h" />
     <ClInclude Include="..\src\media.h" />
     <ClInclude Include="..\src\mkv.h" />
+    <ClInclude Include="..\src\model.h" />
+    <ClInclude Include="..\src\modelview.h" />
+    <ClInclude Include="..\src\modelview_in.h" />
     <ClInclude Include="..\src\mp3.h" />
     <ClInclude Include="..\src\mp3_tables.h" />
     <ClInclude Include="..\src\mp4.h" />
@@ -259,6 +305,7 @@
     <ClInclude Include="..\src\msvc.h" />
     <ClInclude Include="..\src\mxf.h" />
     <ClInclude Include="..\src\nowplaying.h" />
+    <ClInclude Include="..\src\nurbs.h" />
     <ClInclude Include="..\src\ogg.h" />
     <ClInclude Include="..\src\opus.h" />
     <ClInclude Include="..\src\opus_rc.h" />
@@ -278,23 +325,38 @@
     <ClInclude Include="..\src\rt.h" />
     <ClInclude Include="..\src\sbr.h" />
     <ClInclude Include="..\src\sbr_tables.h" />
+    <ClInclude Include="..\src\shells.h" />
     <ClInclude Include="..\src\silk.h" />
     <ClInclude Include="..\src\silk_fix.h" />
     <ClInclude Include="..\src\silk_tables.h" />
     <ClInclude Include="..\src\spectrum.h" />
+    <ClInclude Include="..\src\step.h" />
     <ClInclude Include="..\src\subrender.h" />
     <ClInclude Include="..\src\subs.h" />
     <ClInclude Include="..\src\svg.h" />
+    <ClInclude Include="..\src\svgeffect.h" />
+    <ClInclude Include="..\src\svgembed.h" />
+    <ClInclude Include="..\src\svgface.h" />
+    <ClInclude Include="..\src\svgfilter.h" />
+    <ClInclude Include="..\src\svgfont.h" />
+    <ClInclude Include="..\src\svggeom.h" />
+    <ClInclude Include="..\src\svgpicture.h" />
+    <ClInclude Include="..\src\svgproc.h" />
+    <ClInclude Include="..\src\svgtext.h" />
+    <ClInclude Include="..\src\svgtree.h" />
     <ClInclude Include="..\src\swpool.h" />
     <ClInclude Include="..\src\tags.h" />
     <ClInclude Include="..\src\tga.h" />
     <ClInclude Include="..\src\theora.h" />
+    <ClInclude Include="..\src\thumbpic.h" />
+    <ClInclude Include="..\src\thumbs.h" />
     <ClInclude Include="..\src\tiff.h" />
     <ClInclude Include="..\src\vc1.h" />
     <ClInclude Include="..\src\vc1_tables.h" />
     <ClInclude Include="..\src\vc3.h" />
     <ClInclude Include="..\src\vc3_tables.h" />
     <ClInclude Include="..\src\vdec.h" />
+    <ClInclude Include="..\src\vec3.h" />
     <ClInclude Include="..\src\vorbis.h" />
     <ClInclude Include="..\src\vorbis_tables.h" />
     <ClInclude Include="..\src\vp8.h" />
@@ -317,6 +379,8 @@
     <ClInclude Include="..\src\wmv8_tables.h" />
     <ClInclude Include="..\src\wmv8x8.h" />
     <ClInclude Include="..\src\wmv8x8_tables.h" />
+    <ClInclude Include="..\src\xml.h" />
+    <ClInclude Include="..\src\zip.h" />
     <ClInclude Include="..\src\av1\api.h" />
     <ClInclude Include="..\src\av1\attributes.h" />
     <ClInclude Include="..\src\av1\bitdepth.h" />
@@ -391,6 +455,12 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="..\res\gvg.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="gvgthumb.vcxproj">
+      <Project>{3E2526B1-B33A-5948-A311-481DF11E7519}</Project>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -184,7 +184,7 @@ bool psd_decode(const uint8_t *data, size_t size, RasterImage *out, char *err, s
     bool alpha = merged_alpha && channels > colour_ch;
     uint32_t used = colour_ch + (alpha ? 1 : 0);
     size_t rb = ((size_t)w * depth + 7) / 8; // bytes a row
-    if (!w || !h || w > 65535 || h > 65535) {
+    if (!raster_fits(w, h)) {
         rt_strcpy(err, errcap, "too big");
         return false;
     }
@@ -226,11 +226,12 @@ bool psd_decode(const uint8_t *data, size_t size, RasterImage *out, char *err, s
     } else if (comp == 2) {
         uint8_t *z = NULL;
         size_t zcap = 0, zlen = 0;
-        bool ok = inflate_data(data + pos, size - pos, true, &z, &zcap, &zlen, rb * h * channels);
+        // (no further than the channels used: it stops at most a stored block short of its limit)
+        inflate_data(data + pos, size - pos, true, &z, &zcap, &zlen, rb * h * used + 65536);
         size_t take = zlen < rb * h * used ? zlen : rb * h * used;
         if (z)
             memcpy(planes, z, take);
-        damaged = !ok || zlen < rb * h * used;
+        damaged = zlen < rb * h * used;
         rt_free(z);
     } else {
         rt_free(planes);

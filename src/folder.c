@@ -32,6 +32,9 @@ static const wchar_t *const raw_exts[] = {
     L"srw", L"x3f", L"3fr", L"iiq", L"rwl", L"erf", L"kdc", L"dcr", L"mrw", L"mos",
 };
 
+// 3D models and drawings (model.c)
+static const wchar_t *const model_exts[] = { L"stl", L"obj", L"3mf", L"fbx", L"dxf", L"step", L"stp" };
+
 static bool same(const wchar_t *a, const wchar_t *b)
 {
     while (*a && *a == *b)
@@ -71,6 +74,17 @@ bool folder_is_raw(const wchar_t *name)
     return false;
 }
 
+bool folder_is_model(const wchar_t *name)
+{
+    wchar_t ext[8];
+    if (!extension(name, ext))
+        return false;
+    for (size_t i = 0; i < ARRAY_COUNT(model_exts); i++)
+        if (same(ext, model_exts[i]))
+            return true;
+    return false;
+}
+
 bool folder_is_picture(const wchar_t *name)
 {
     wchar_t ext[8];
@@ -90,7 +104,7 @@ bool folder_is_media(const wchar_t *name)
     for (size_t i = 0; i < ARRAY_COUNT(media_exts); i++)
         if (same(ext, media_exts[i]))
             return true;
-    return folder_is_picture(name);
+    return folder_is_picture(name) || folder_is_model(name);
 }
 
 // Explorer's order; names it calls equal ("a01", "a1") by case-insensitive and then exact ordinal order, so that

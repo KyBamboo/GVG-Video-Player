@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="res">
+      <UniqueIdentifier>{51B2774A-0740-5390-BF96-BD591C6982F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{0BE40719-E0E6-5FC4-A056-714EFD0A3570}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\thumbs.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\thumbpic.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgproc.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\raster.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\pnm.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\qoi.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\tga.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\radiance.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dds.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\psd.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\exr.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\modelview.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\modelcut.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\modelmeasure.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\modelshapes.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\shells.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\forms.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\model.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\cdt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\stl.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\obj.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\zip.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\xml.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\threemf.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\fbx.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\fbx_tree.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\nurbs.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\glyphs.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dxf.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dxf_text.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\step.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\step_geom.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\step_face.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\inflate.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\image_wic.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\render.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\icc.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\gainmap.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\jpeg.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\rt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\msvc_guids.c">
+      <Filter>src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\thumbs.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\thumbpic.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgproc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\raster.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\pnm.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\qoi.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\tga.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\radiance.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\dds.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\psd.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\exr.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\modelview.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\shells.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\forms.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\model.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\cdt.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\zip.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\xml.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\fbx.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\nurbs.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\glyphs.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\dxf.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\step.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\inflate.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\render.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\icc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\gainmap.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\jpeg.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\rt.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\msvc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="..\src\chkstk_msvc.asm">
+      <Filter>src</Filter>
+    </MASM>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\res\gvgthumb.rc">
+      <Filter>res</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+</Project>

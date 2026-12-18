@@ -5,8 +5,9 @@ from build.bat's own lists (its gcc lines: the sources, -D defines, entry point,
 two builds keep the same files. Run it after changing build.bat: py -3 tools\\make_vsproj.py
 
 The settings every project shares are in msvc\\gvg.props (hand-written). Under MSVC every project also gets
-src\\chkstk_msvc.asm (the stack probe MSVC's code calls) and the player src\\msvc_guids.c (COM IDs MinGW's
-libuuid has but the SDK's libraries don't).
+src\\chkstk_msvc.asm (the stack probe MSVC's code calls), and those with Windows' picture decoders src\\msvc_guids.c
+(COM IDs MinGW's libuuid has but the SDK's libraries don't). What has gvg.rc in it waits for gvgthumb.dll, which that
+takes in.
 """
 import os, re, sys, uuid
 
@@ -38,7 +39,7 @@ def gcc_lines():
 
 def parse(cmd):
     t = cmd.split()[1:]
-    p = {'sources': [], 'defines': [], 'libs': [], 'dll': False, 'entry': None, 'console': False, 'rc': False}
+    p = {'sources': [], 'defines': [], 'libs': [], 'dll': False, 'entry': None, 'console': False, 'rc': None}
     i = 0
     while i < len(t):
         a = t[i]
@@ -58,8 +59,8 @@ def parse(cmd):
             p['console'] = True
         elif a.endswith('.c'):
             p['sources'].append(a)
-        elif a.endswith('_res.o'):
-            p['rc'] = True
+        elif a.endswith('_res.o'):  # (build\x_res.o: from res\x.rc)
+            p['rc'] = 'res\\' + os.path.basename(a.replace('\\', '/'))[:-6] + '.rc'
         i += 1
     p['name'] = os.path.splitext(os.path.basename(p['out']))[0]
     p['libs'] += EXTRA_LIBS.get(p['name'], [])
@@ -98,14 +99,15 @@ def headers_for(name, sources):
 def project(p):
     name = p['name']
     sources = list(p['sources'])
-    if name == 'gvg':
+    if 'src\\image_wic.c' in sources:  # (the player, its thumbnail DLL, assoctest)
         sources.append('src\\msvc_guids.c')
     base = [os.path.basename(s).lower() for s in sources]
     dup = sorted(set(b for b in base if base.count(b) > 1))
     if dup:
         sys.exit('%s: two sources named %s would share an object file' % (name, ', '.join(dup)))
     asm = ['src\\chkstk_msvc.asm']
-    rc = ['res\\gvg.rc'] if p['rc'] else []
+    rc = [p['rc']] if p['rc'] else []
+    takes_thumbs = rc == ['res\\gvg.rc']
     headers = headers_for(name, sources)
     kind = 'DynamicLibrary' if p['dll'] else 'Application'
     subsystem = 'Console' if p['console'] else 'Windows'
@@ -152,6 +154,10 @@ def project(p):
         w('    <ClCompile>')
         w('      <PreprocessorDefinitions>%s;%%(PreprocessorDefinitions)</PreprocessorDefinitions>' % ';'.join(p['defines']))
         w('    </ClCompile>')
+    if takes_thumbs:
+        w('    <ResourceCompile>')
+        w('      <AdditionalIncludeDirectories>$(OutDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>')
+        w('    </ResourceCompile>')
     w('    <Link>')
     w('      <SubSystem>%s</SubSystem>' % subsystem)
     if p['entry']:
@@ -175,6 +181,13 @@ def project(p):
         w('  <ItemGroup>')
         for s in rc:
             w('    <ResourceCompile Include="%s" />' % esc(rel(s)))
+        w('  </ItemGroup>')
+    if takes_thumbs:
+        w('  <ItemGroup>')
+        w('    <ProjectReference Include="gvgthumb.vcxproj">')
+        w('      <Project>%s</Project>' % guid('gvgthumb'))
+        w('      <LinkLibraryDependencies>false</LinkLibraryDependencies>')
+        w('    </ProjectReference>')
         w('  </ItemGroup>')
     w('  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.targets" />')
     w('  <ImportGroup Label="ExtensionTargets">')
@@ -244,7 +257,7 @@ def solution(names):
     x.append('\tEndGlobalSection')
     x.append('\tGlobalSection(NestedProjects) = preSolution')
     for n in names:
-        if n != 'gvg':
+        if n not in ('gvg', 'gvgthumb'):
             x.append('\t\t%s = %s' % (guid(n), tools))
     x.append('\tEndGlobalSection')
     x.append('\tGlobalSection(ExtensibilityGlobals) = postSolution')

@@ -3,7 +3,7 @@
 [🏠 README](../README.md) · [📚 All docs](README.md)
 
 GVG Player is written in C with **no C runtime**: no msvcrt, no ucrt, no libgcc. The executable imports only
-Windows system DLLs and is about 6 MB.
+Windows system DLLs and is about 7 MB.
 
 Two ways to build, giving the same program: MinGW-w64 GCC with `build.bat`, or Visual Studio with
 `msvc\GVG.sln`. Then the rules every source file follows to stay free of the C runtime.
@@ -15,7 +15,7 @@ File paths here are from the repository's top folder (`src/…`, `tests/…`, `t
 Needs MinGW-w64 GCC (e.g. `winget install BrechtSanders.WinLibs.MCF.UCRT`).
 
 ```
-build.bat          optimised build -> build\gvg.exe, build\mktestvid.exe, build\wmaoracle.dll, build\wmaprotest.dll,
+build.bat          optimised build -> build\gvgthumb.dll (which goes inside gvg.exe), build\gvg.exe, build\mktestvid.exe, build\wmaoracle.dll, build\wmaprotest.dll,
                    build\wmalltest.dll, build\wmvoracle.dll, build\vc1test.dll
 build.bat debug    -O0 -g
 ```

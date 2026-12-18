@@ -1,11 +1,11 @@
 # 🎬 GVG Player
 
-**A video and picture player for Windows, written in C.**
+**A video, picture and 3D model player for Windows, written in C.**
 
-GVG Player opens your videos, music and pictures with decoders of its own. Most are written from the
+GVG Player opens your videos, music, pictures and 3D models with decoders of its own. Most are written from the
 published standards; the AV1, VP9, VP8 and Opus decoders are ported from their reference decoders
 (see [Licence](#-licence)). It needs no codec packs and no Store extensions. It has no C runtime either:
-the whole player is one `gvg.exe` of about 6 MB that uses only Windows' own system DLLs.
+the whole player is one `gvg.exe` of about 7 MB that uses only Windows' own system DLLs.
 
 GVG Player is an educational project: it shows how these formats work by decoding them from scratch, and
 it is not sold.
@@ -14,7 +14,7 @@ it is not sold.
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6)
 ![Language: C](https://img.shields.io/badge/language-C-555555)
 ![C runtime: none](https://img.shields.io/badge/C%20runtime-none-brightgreen)
-![Size: about 6 MB](https://img.shields.io/badge/size-about%206%20MB-orange)
+![Size: about 7 MB](https://img.shields.io/badge/size-about%207%20MB-orange)
 
 ![GVG Player playing a song: the cover, title, artist and album over a blurred backdrop, a spectrum visualiser and the control bar](docs/images/music-screen.png)
 
@@ -33,6 +33,10 @@ it is not sold.
   in the cover's colours.
 - 💬 **Subtitles and tracks.** Text and picture subtitles, from a file or inside the video. Switch audio
   tracks and subtitles while it plays.
+- 🧊 **3D models too.** Open an STL, STEP, OBJ, FBX, 3MF or DXF file and turn it with the mouse. Measure
+  distances, hole diameters and angles, or cut it open to look inside.
+- 🔎 **Thumbnails Windows doesn't have.** File Explorer shows your 3D models as they look, and Photoshop, QOI, TGA,
+  DDS, HDR, uncompressed OpenEXR and SVG pictures too.
 - 📀 **DVD folders.** Open a `VIDEO_TS` folder to pick titles, chapters, audio languages and subtitles.
 - 📁 **Flip through a folder.** Arrows at the window's edges open the previous or next file.
 - 🪶 **One small file.** `gvg.exe` needs no other files, no runtime and no codec pack.
@@ -45,33 +49,39 @@ it is not sold.
 | 🔊 **Audio** | AAC and HE-AAC, MP3 (and MP2, MP1), FLAC, Opus, Vorbis, AC-3 and E-AC-3 (Dolby Digital), DTS (its core), WMA (Standard, Pro, Lossless and Voice), WAV, AIFF and other uncompressed audio |
 | 📦 **Files** | MP4, MOV, MKV, WebM, AVI, FLV, MXF, MPEG program and transport streams (.mpg, .vob, .ts, .m2ts), WMV and WMA, Ogg, IVF, raw video streams, DVD-Video folders |
 | 🖼️ **Pictures** | PNG and APNG, JPEG, GIF, WebP, HEIC, AVIF, BMP, ICO, CUR, TIFF, netpbm, QOI, TGA, Radiance HDR, DDS, Photoshop (PSD, PSB), OpenEXR (uncompressed); SVG, JPEG XR, JPEG XL and camera raw files through Windows |
+| 🧊 **3D models** | STL, STEP (.step, .stp), OBJ and FBX with their colours and pictures, 3MF, DXF drawings |
 | 💬 **Subtitles** | SRT, ASS/SSA, WebVTT, text tracks inside MKV and MP4, DVD subpictures, VobSub (.idx/.sub), Blu-ray PGS (.sup) |
 
 GVG decodes all of these itself, except the ones that say "through Windows". Anything else is handed to
 Windows' Media Foundation.
 
 👉 Every format in detail: [video](docs/video.md) · [audio](docs/audio.md) · [files and discs](docs/containers.md)
-· [pictures](docs/pictures.md) · [the player](docs/player.md)
+· [pictures](docs/pictures.md) · [3D models](docs/models.md) · [the player](docs/player.md)
 
 ![ASS subtitles drawn by GVG's own renderer over a test clip: one in the top left with softened edges, one placed in the middle with a border, one moving and fading](docs/images/subtitles.png)
 
 ## 📥 Install
 
-You build GVG Player yourself, and the build is one command.
+1. ⬇️ **Download it.** Get the newest zip from
+   [Releases](https://github.com/KyBamboo/GVG-Video-Player/releases) and unzip it anywhere. `gvg.exe` runs as it is.
+2. 📥 **Install it, if you like.** Run `gvg.exe --install`. Windows asks for administrator rights. GVG copies
+   itself to `Program Files\GVG Player` and adds itself to "Open with" for everyone on the PC. 3D models, and
+   pictures Windows has no thumbnails for, get them in File Explorer.
+3. ⭐ **Make it your default.** GVG then opens Windows' **Default apps** settings. Pick GVG Player for the
+   file types you want. It never changes your defaults by itself.
+
+🛡️ `gvg.exe` isn't signed, so Windows SmartScreen may say "Windows protected your PC". Choose **More info**, then
+**Run anyway**, or build it yourself:
 
 1. 🧰 **Get a compiler.** MinGW-w64 GCC, for example:
    ```
    winget install BrechtSanders.WinLibs.MCF.UCRT
    ```
 2. 🔨 **Build it.** In the project's folder, run `build.bat`. The player is `build\gvg.exe`.
-3. 📥 **Install it.** Run `build\gvg.exe --install`. Windows asks for administrator rights. GVG copies
-   itself to `Program Files\GVG Player` and adds itself to "Open with" for everyone on the PC.
-4. ⭐ **Make it your default.** GVG then opens Windows' **Default apps** settings. Pick GVG Player for the
-   file types you want. It never changes your defaults by itself.
 
 💡 Good to know:
 
-- To update, run `--install` again from a new build.
+- To update, run `--install` again from a new download or build.
 - To remove it, run `gvg --uninstall`, or uninstall it from Windows' list of installed apps in Settings.
 - Don't want to install? `gvg.exe` runs from anywhere. `gvg --register` adds it to "Open with" for just
   you, with no administrator rights.
@@ -115,8 +125,25 @@ Subtitles next to a video with the same name (`Film.srt`, `Film.en.srt`) load by
 | **0** | 🖼️ Fit to the window |
 | **1** | 🔎 Actual pixels |
 | Drag | ✋ Move a zoomed-in picture |
+| **B** | 🏁 Light or dark checks behind a see-through picture |
 | **←** / **→** or **P** / **N** | 📁 Previous / next file in the folder |
 | **Page Up** / **Page Down** | 📄 Previous / next page of a TIFF (**Home**, **End**: first, last) |
+
+### 🧊 Keys for 3D models
+
+| Key or mouse | What it does |
+|---|---|
+| Drag | 🔄 Turn the model (a flat drawing moves instead) |
+| Right-drag or **Shift** + drag | ✋ Move it |
+| Mouse wheel | 🔍 Zoom in and out around the pointer |
+| **0** | 🧊 Fit to the window |
+| **1** to **7** | 👁️ Front, back, left, right, top, bottom, corner |
+| **W** | 🕸️ Shaded, with the mesh, or wireframe |
+| **M** | 📏 Measure between two points; again: faces, edges and holes |
+| **C** | ✂️ Cut it open, or whole again (**X**, **Y**, **Z**: across which axis) |
+| **←** / **→** or **P** / **N** | 📁 Previous / next file in the folder |
+
+Right-click for a menu with all the views.
 
 ### 🖱️ The control bar
 
@@ -150,6 +177,8 @@ streams:
 - 🎯 **VC-3**: checked on SMPTE RP 2019-2's 40 conformance streams against SMPTE's reference decoder.
 - 🔍 For formats Microsoft never published (WMA, WMV 7 and 8, DivX 3 and its cousins), Windows' own
   decoders were used as black boxes, and GVG's output is compared with theirs.
+- 🔍 FBX has no published specification either: Autodesk keeps it to itself. GVG's reader comes from what others have
+  written about the files, and [its page](docs/models.md#fbx-in-detail) says how far it has been checked.
 
 `gvg --compare` decodes a video twice, on the graphics card and in software (or against Windows' decoder),
 and compares every pixel. See [`--compare` and `mktestvid`](docs/compare.md).
@@ -170,6 +199,7 @@ powershell -ExecutionPolicy Bypass -File tests\run_tests.ps1
 | 🔊 [Audio decoders](docs/audio.md) | Every sound format: how it's decoded and checked |
 | 📦 [Files and discs](docs/containers.md) | MP4, MKV, AVI, FLV, MXF, ASF, MPEG streams, Ogg, raw streams, DVD folders, crop and pixel shape |
 | 🖼️ [Pictures](docs/pictures.md) | The picture decoders, colour management and HDR photos |
+| 🧊 [3D models](docs/models.md) | STL, STEP, OBJ, FBX, 3MF and DXF: what's read, the controls, how it's checked |
 | ▶️ [The player](docs/player.md) | Subtitles, tracks, the screen, sound, controls and the music screen |
 | 🎮 [Using GVG Player](docs/using.md) | Every option and key, installing, and the log |
 | 🛠️ [Building](docs/building.md) | GCC or Visual Studio, and the rules for code without a C runtime |
@@ -188,7 +218,8 @@ BSD-style licences, whose notices are in [`NOTICE`](NOTICE): the AV1 decoder
 (dav1d), the VP9 decoder (libvpx), the Opus decoder (the libopus / RFC
 6716 reference implementation) and the VP8 decoder (the RFC 6386
 reference decoder). Ship `NOTICE` with any copy of GVG, in source or
-binary form. Everything else is written from the published standards.
+binary form. Everything else is written from the published standards, or,
+for the few formats that have none, from public descriptions and tests.
 
 Every source file says which licence it is under in its first lines, as
 an SPDX identifier: `MIT` for GVG's own files, `BSD-2-Clause` for the AV1

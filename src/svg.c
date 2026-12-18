@@ -3,8 +3,10 @@
 // svg.c - SVG drawings (and .svgz, gzip-compressed), drawn by Windows' Direct2D (its SVG documents, Windows 10 1703
 // and later) into a bitmap: at the drawing's own size (the root element's width and height, in any of SVG's units,
 // else its viewBox's, else 300 x 150), scaled up to 1024 pixels on its longer side if smaller (vectors stay sharp
-// when the viewer enlarges them) and down to 4096 if larger. Direct2D draws a static subset of SVG: no text, script
-// or animation.
+// when the viewer enlarges them) and down to 4096 if larger. Direct2D draws a static subset of SVG: no script or
+// animation. Text, style sheets, SVG 2's links and symbols aren't in it either: svgstyle.c and svgtext.c see to those;
+// nor are masks, patterns, markers, filters and SVGs that are pictures in it (svgeffect.c, svgfilter.c).
+// It can take for ever over some drawings, so it's run in a process of its own (svgproc.c).
 //
 // Direct2D's interfaces are C++ ones (MinGW's C declarations stop short of ID2D1DeviceContext5, the one with SVG
 // documents, and the Windows SDK's give no C ones): the methods used here are called through their vtables, at the
@@ -13,6 +15,8 @@
 // ID2D1DeviceContext 35 more, 1: 3, 2: 11, 3: 2, 4: 7, then ID2D1DeviceContext5's CreateSvgDocument 115 and
 // DrawSvgDocument 116).
 #include "svg.h"
+#include "svgeffect.h"
+#include "svgproc.h"
 #include "inflate.h"
 #include <shlwapi.h> // (SHCreateMemStream; before d2d1.h, which upsets it)
 #include <d2d1.h>
@@ -54,6 +58,14 @@ bool svg_is(const uint8_t *data, size_t size)
     while (i < size && space(data[i]))
         i++;
     return i < size && data[i] == '<' && find_svg(data + i, RT_MIN(size - i, (size_t)8192)) != NULL;
+}
+
+bool svg_may_be(const uint8_t *head, size_t n)
+{
+    size_t i = n >= 3 && head[0] == 0xef && head[1] == 0xbb && head[2] == 0xbf ? 3 : 0;
+    while (i < n && space(head[i]))
+        i++;
+    return i == n || head[i] == '<' || (n >= 2 && head[0] == 0x1f && head[1] == 0x8b);
 }
 
 // gzip (RFC 1952) around DEFLATE: the inflated data, or NULL
@@ -193,7 +205,112 @@ static void intrinsic(const uint8_t *xml, size_t n, double *w, double *h)
         *h = 150;
 }
 
+static bool draw_here;
+
+void svg_draw_here(void)
+{
+    draw_here = true;
+}
+
+static bool svg_draw(const uint8_t *data, size_t size, RasterImage *out, char *err, size_t errcap);
+
 bool svg_decode(const uint8_t *data, size_t size, RasterImage *out, char *err, size_t errcap)
+{
+    memset(out, 0, sizeof(*out));
+    if (draw_here)
+        return svg_draw(data, size, out, err, errcap);
+    wchar_t *exe = rt_alloc(4097 * sizeof(wchar_t));
+    DWORD n = exe ? GetModuleFileNameW(NULL, exe, 4097) : 0;
+    SvgProc p;
+    SvgProcResult r = svgproc_draw(n && n < 4097 ? exe : L"", data, size, 0, &p);
+    rt_free(exe);
+    bool ok = r == SVGPROC_DRAWN && raster_alloc(out, p.width, p.height, 8);
+    if (ok) {
+        memcpy(out->pixels, p.pixels, (size_t)p.width * p.height * 4);
+        out->alpha = true;
+        rt_strcpy(out->what, sizeof(out->what), p.text);
+    } else {
+        rt_strcpy(err, errcap, r == SVGPROC_REFUSED && p.text[0] ? p.text
+                             : r == SVGPROC_TOO_LONG             ? "it would take too long to draw"
+                             : r == SVGPROC_STOPPED              ? "stopped"
+                             : r == SVGPROC_NO_PROCESS           ? "the process that draws SVGs couldn't be started"
+                                                                 : "out of memory");
+    }
+    svgproc_free(&p);
+    return ok;
+}
+
+typedef struct Direct2D {
+    SvgPainter painter; // (first: svgeffect.c hands it back)
+    IUnknown *factory;  // (ID2D1Factory)
+    IWICImagingFactory *wic;
+} Direct2D;
+
+static bool start(Direct2D *d)
+{
+    return SUCCEEDED(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &iid_factory, NULL, (void **)&d->factory))
+           && SUCCEEDED(CoCreateInstance(&clsid_wic, NULL, CLSCTX_INPROC_SERVER, &iid_wic, (void **)&d->wic));
+}
+
+// An SVG whose viewport is view_w x view_h, by m, as w x h pixels into out (premultiplied BGRA): NULL, or why it can't be
+static const char *draw(const Direct2D *d, const void *xml, size_t size, double view_w, double view_h, const double m[6],
+                        uint32_t w, uint32_t h, uint8_t *out)
+{
+    IUnknown *rt = NULL, *dc5 = NULL, *doc = NULL; // (ID2D1RenderTarget, ID2D1DeviceContext5, ID2D1SvgDocument)
+    IWICBitmap *bmp = NULL;
+    IStream *stream = NULL;
+    const char *why = NULL;
+    D2D1_RENDER_TARGET_PROPERTIES props = { D2D1_RENDER_TARGET_TYPE_SOFTWARE,
+                                            { DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED }, 96, 96,
+                                            D2D1_RENDER_TARGET_USAGE_NONE, D2D1_FEATURE_LEVEL_DEFAULT };
+    if (FAILED(IWICImagingFactory_CreateBitmap(d->wic, w, h, &fmt_pbgra, WICBitmapCacheOnLoad, &bmp))
+        || FAILED(VT(d->factory, VT_CREATE_WIC_TARGET,
+                     HRESULT (STDMETHODCALLTYPE *)(IUnknown *, IWICBitmap *, const D2D1_RENDER_TARGET_PROPERTIES *,
+                                                   IUnknown **))(d->factory, bmp, &props, &rt))) {
+        why = "Direct2D won't start";
+    } else if (FAILED(IUnknown_QueryInterface(rt, &iid_dc5, (void **)&dc5))) {
+        why = "this Windows has no SVG renderer (Direct2D's came with Windows 10 1703)";
+    } else if (!(stream = SHCreateMemStream(xml, (UINT)size))) {
+        why = "out of memory";
+    } else {
+        D2D1_SIZE_F viewport = { (float)view_w, (float)view_h };
+        if (FAILED(VT(dc5, VT_CREATE_SVG_DOCUMENT, HRESULT (STDMETHODCALLTYPE *)(IUnknown *, IStream *, D2D1_SIZE_F,
+                                                                                IUnknown **))(dc5, stream, viewport,
+                                                                                              &doc))) {
+            why = "the drawing is broken, or beyond what Windows can draw";
+        } else {
+            D2D1_COLOR_F clear = { 0, 0, 0, 0 };
+            float f[6];
+            for (int k = 0; k < 6; k++)
+                f[k] = (float)m[k];
+            D2D1_MATRIX_3X2_F to;
+            memcpy(&to, f, sizeof(to));
+            VT(rt, VT_BEGIN_DRAW, void (STDMETHODCALLTYPE *)(IUnknown *))(rt);
+            VT(rt, VT_CLEAR, void (STDMETHODCALLTYPE *)(IUnknown *, const D2D1_COLOR_F *))(rt, &clear);
+            VT(rt, VT_SET_TRANSFORM, void (STDMETHODCALLTYPE *)(IUnknown *, const D2D1_MATRIX_3X2_F *))(rt, &to);
+            VT(dc5, VT_DRAW_SVG_DOCUMENT, void (STDMETHODCALLTYPE *)(IUnknown *, IUnknown *))(dc5, doc);
+            if (FAILED(VT(rt, VT_END_DRAW, HRESULT (STDMETHODCALLTYPE *)(IUnknown *, UINT64 *, UINT64 *))(rt, NULL,
+                                                                                                          NULL)))
+                why = "Direct2D couldn't draw it";
+            else if (FAILED(IWICBitmap_CopyPixels(bmp, NULL, w * 4, w * h * 4, out)))
+                why = "the drawing couldn't be read back";
+        }
+    }
+    SAFE_RELEASE(doc);
+    SAFE_RELEASE(stream);
+    SAFE_RELEASE(dc5);
+    SAFE_RELEASE(rt);
+    SAFE_RELEASE(bmp);
+    return why;
+}
+
+static bool draw_part(const SvgPainter *p, const char *xml, size_t n, double view_w, double view_h, const double m[6],
+                      int w, int h, uint8_t *out)
+{
+    return !draw((const Direct2D *)p, xml, n, view_w, view_h, m, (uint32_t)w, (uint32_t)h, out);
+}
+
+static bool svg_draw(const uint8_t *data, size_t size, RasterImage *out, char *err, size_t errcap)
 {
     memset(out, 0, sizeof(*out));
     size_t xlen = size;
@@ -208,6 +325,9 @@ bool svg_decode(const uint8_t *data, size_t size, RasterImage *out, char *err, s
         }
         xml = inflated;
     }
+    uint8_t *adapted = svg_for_direct2d(xml, xlen, &xlen);
+    if (adapted)
+        xml = adapted;
     double w, h;
     intrinsic(xml, xlen, &w, &h);
     double longer = w > h ? w : h, s = longer < 1024 ? 1024 / longer : longer > 4096 ? 4096 / longer : 1;
@@ -217,55 +337,18 @@ bool svg_decode(const uint8_t *data, size_t size, RasterImage *out, char *err, s
     if (!ph)
         ph = 1;
     HRESULT co = CoInitializeEx(NULL, COINIT_MULTITHREADED); // (Direct2D's and WIC's objects are COM's)
-    IUnknown *factory = NULL, *rt = NULL; // (ID2D1Factory, ID2D1RenderTarget)
-    IWICImagingFactory *wic = NULL;
-    IWICBitmap *bmp = NULL;
-    IUnknown *dc5 = NULL, *doc = NULL;
-    IStream *stream = NULL;
-    bool ok = false;
-    const char *why = "";
-    D2D1_RENDER_TARGET_PROPERTIES props = { D2D1_RENDER_TARGET_TYPE_SOFTWARE,
-                                            { DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED }, 96, 96,
-                                            D2D1_RENDER_TARGET_USAGE_NONE, D2D1_FEATURE_LEVEL_DEFAULT };
-    if (FAILED(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &iid_factory, NULL, (void **)&factory))
-        || FAILED(CoCreateInstance(&clsid_wic, NULL, CLSCTX_INPROC_SERVER, &iid_wic, (void **)&wic))
-        || FAILED(IWICImagingFactory_CreateBitmap(wic, pw, ph, &fmt_pbgra, WICBitmapCacheOnLoad, &bmp))
-        || FAILED(VT(factory, VT_CREATE_WIC_TARGET, HRESULT (STDMETHODCALLTYPE *)(IUnknown *, IWICBitmap *,
-                                                                                  const D2D1_RENDER_TARGET_PROPERTIES *,
-                                                                                  IUnknown **))(factory, bmp, &props,
-                                                                                                 &rt))) {
-        why = "Direct2D won't start";
-    } else if (FAILED(IUnknown_QueryInterface(rt, &iid_dc5, (void **)&dc5))) {
-        why = "this Windows has no SVG renderer (Direct2D's came with Windows 10 1703)";
-    } else if (!(stream = SHCreateMemStream(xml, (UINT)xlen))) {
-        why = "out of memory";
-    } else {
-        D2D1_SIZE_F viewport = { (float)w, (float)h };
-        if (FAILED(VT(dc5, VT_CREATE_SVG_DOCUMENT, HRESULT (STDMETHODCALLTYPE *)(IUnknown *, IStream *, D2D1_SIZE_F,
-                                                                                IUnknown **))(dc5, stream, viewport,
-                                                                                              &doc))) {
-            why = "Direct2D can't read the drawing (broken, or beyond what it draws)";
-        } else {
-            D2D1_COLOR_F clear = { 0, 0, 0, 0 };
-            float scale[6] = { (float)s, 0, 0, (float)s, 0, 0 };
-            D2D1_MATRIX_3X2_F m;
-            memcpy(&m, scale, sizeof(m));
-            VT(rt, VT_BEGIN_DRAW, void (STDMETHODCALLTYPE *)(IUnknown *))(rt);
-            VT(rt, VT_CLEAR, void (STDMETHODCALLTYPE *)(IUnknown *, const D2D1_COLOR_F *))(rt, &clear);
-            VT(rt, VT_SET_TRANSFORM, void (STDMETHODCALLTYPE *)(IUnknown *, const D2D1_MATRIX_3X2_F *))(rt, &m);
-            VT(dc5, VT_DRAW_SVG_DOCUMENT, void (STDMETHODCALLTYPE *)(IUnknown *, IUnknown *))(dc5, doc);
-            if (FAILED(VT(rt, VT_END_DRAW, HRESULT (STDMETHODCALLTYPE *)(IUnknown *, UINT64 *, UINT64 *))(rt, NULL,
-                                                                                                          NULL)))
-                why = "Direct2D couldn't draw it";
-            else if (!raster_alloc(out, pw, ph, 8))
-                why = "too big";
-            else if (FAILED(IWICBitmap_CopyPixels(bmp, NULL, pw * 4, pw * ph * 4, out->pixels)))
-                why = "the drawing couldn't be read back";
-            else
-                ok = true;
-        }
+    Direct2D d = { .painter = { draw_part } };
+    const char *why = "Direct2D won't start";
+    if (start(&d)) {
+        const double m[6] = { s, 0, 0, s, 0, 0 };
+        size_t n;
+        uint8_t *with = svg_effects(xml, xlen, w, h, s, (int)pw, (int)ph, &d.painter, &n);
+        why = raster_alloc(out, pw, ph, 8) ? NULL : "too big";
+        if (!why && (!with || draw(&d, with, n, w, h, m, pw, ph, out->pixels)))
+            why = draw(&d, xml, xlen, w, h, m, pw, ph, out->pixels);
+        rt_free(with);
     }
-    if (ok) { // premultiplied BGRA to straight RGBA
+    if (!why) { // premultiplied BGRA to straight RGBA
         uint8_t *p = out->pixels;
         for (size_t i = 0; i < (size_t)pw * ph; i++, p += 4) {
             uint32_t b = p[0], g = p[1], r = p[2], a = p[3];
@@ -279,15 +362,11 @@ bool svg_decode(const uint8_t *data, size_t size, RasterImage *out, char *err, s
         raster_free(out);
         rt_strcpy(err, errcap, why);
     }
-    SAFE_RELEASE(doc);
-    SAFE_RELEASE(stream);
-    SAFE_RELEASE(dc5);
-    SAFE_RELEASE(rt);
-    SAFE_RELEASE(bmp);
-    SAFE_RELEASE(wic);
-    SAFE_RELEASE(factory);
+    SAFE_RELEASE(d.wic);
+    SAFE_RELEASE(d.factory);
     if (SUCCEEDED(co))
         CoUninitialize();
+    rt_free(adapted);
     rt_free(inflated);
-    return ok;
+    return !why;
 }

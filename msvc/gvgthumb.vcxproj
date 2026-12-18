@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Kyle Tucker. See LICENSE. -->
+<!-- Written by tools\make_vsproj.py from build.bat: change build.bat and run that instead of editing this. -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{3E2526B1-B33A-5948-A311-481DF11E7519}</ProjectGuid>
+    <RootNamespace>gvgthumb</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="gvg.props" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetName>gvgthumb</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>GVG_THUMBS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>DllEntry</EntryPointSymbol>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;ole32.lib;advapi32.lib;d3d11.lib;dxgi.lib;d3dcompiler.lib;dxguid.lib;uuid.lib</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\thumbs.c" />
+    <ClCompile Include="..\src\thumbpic.c" />
+    <ClCompile Include="..\src\svgproc.c" />
+    <ClCompile Include="..\src\raster.c" />
+    <ClCompile Include="..\src\pnm.c" />
+    <ClCompile Include="..\src\qoi.c" />
+    <ClCompile Include="..\src\tga.c" />
+    <ClCompile Include="..\src\radiance.c" />
+    <ClCompile Include="..\src\dds.c" />
+    <ClCompile Include="..\src\psd.c" />
+    <ClCompile Include="..\src\exr.c" />
+    <ClCompile Include="..\src\modelview.c" />
+    <ClCompile Include="..\src\modelcut.c" />
+    <ClCompile Include="..\src\modelmeasure.c" />
+    <ClCompile Include="..\src\modelshapes.c" />
+    <ClCompile Include="..\src\shells.c" />
+    <ClCompile Include="..\src\forms.c" />
+    <ClCompile Include="..\src\model.c" />
+    <ClCompile Include="..\src\cdt.c" />
+    <ClCompile Include="..\src\stl.c" />
+    <ClCompile Include="..\src\obj.c" />
+    <ClCompile Include="..\src\zip.c" />
+    <ClCompile Include="..\src\xml.c" />
+    <ClCompile Include="..\src\threemf.c" />
+    <ClCompile Include="..\src\fbx.c" />
+    <ClCompile Include="..\src\fbx_tree.c" />
+    <ClCompile Include="..\src\nurbs.c" />
+    <ClCompile Include="..\src\glyphs.c" />
+    <ClCompile Include="..\src\dxf.c" />
+    <ClCompile Include="..\src\dxf_text.c" />
+    <ClCompile Include="..\src\step.c" />
+    <ClCompile Include="..\src\step_geom.c" />
+    <ClCompile Include="..\src\step_face.c" />
+    <ClCompile Include="..\src\inflate.c" />
+    <ClCompile Include="..\src\image_wic.c" />
+    <ClCompile Include="..\src\render.c" />
+    <ClCompile Include="..\src\icc.c" />
+    <ClCompile Include="..\src\gainmap.c" />
+    <ClCompile Include="..\src\jpeg.c" />
+    <ClCompile Include="..\src\rt.c" />
+    <ClCompile Include="..\src\msvc_guids.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\thumbs.h" />
+    <ClInclude Include="..\src\thumbpic.h" />
+    <ClInclude Include="..\src\svgproc.h" />
+    <ClInclude Include="..\src\raster.h" />
+    <ClInclude Include="..\src\pnm.h" />
+    <ClInclude Include="..\src\qoi.h" />
+    <ClInclude Include="..\src\tga.h" />
+    <ClInclude Include="..\src\radiance.h" />
+    <ClInclude Include="..\src\dds.h" />
+    <ClInclude Include="..\src\psd.h" />
+    <ClInclude Include="..\src\exr.h" />
+    <ClInclude Include="..\src\modelview.h" />
+    <ClInclude Include="..\src\shells.h" />
+    <ClInclude Include="..\src\forms.h" />
+    <ClInclude Include="..\src\model.h" />
+    <ClInclude Include="..\src\cdt.h" />
+    <ClInclude Include="..\src\zip.h" />
+    <ClInclude Include="..\src\xml.h" />
+    <ClInclude Include="..\src\fbx.h" />
+    <ClInclude Include="..\src\nurbs.h" />
+    <ClInclude Include="..\src\glyphs.h" />
+    <ClInclude Include="..\src\dxf.h" />
+    <ClInclude Include="..\src\step.h" />
+    <ClInclude Include="..\src\inflate.h" />
+    <ClInclude Include="..\src\render.h" />
+    <ClInclude Include="..\src\icc.h" />
+    <ClInclude Include="..\src\gainmap.h" />
+    <ClInclude Include="..\src\jpeg.h" />
+    <ClInclude Include="..\src\rt.h" />
+    <ClInclude Include="..\src\msvc.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="..\src\chkstk_msvc.asm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\res\gvgthumb.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
+  </ImportGroup>
+</Project>

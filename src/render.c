@@ -95,6 +95,11 @@ static const char shader_src[] =
     "}\n"
     "float4 ps_rrect(V i) : SV_Target { return color * rrect(i.q); }\n"
     "float4 ps_image(V i) : SV_Target { return t0.Sample(s0, i.uv) * color.a * rrect(i.q); }\n"
+    "// A checkerboard: m0.xy its two greys, m1.xy its top left (window pixels), m1.z the squares' size\n"
+    "float4 ps_checks(V i) : SV_Target {\n"
+    "    float2 c = floor((i.pos.xy - m1.xy) / m1.z);\n"
+    "    return float4((frac((c.x + c.y) * 0.5) < 0.25 ? m0.x : m0.y).xxx, 1);\n"
+    "}\n"
     "// Wide colour: the frame drawn (t0: half floats, sRGB-encoded, beyond 0..1 where it goes) as scRGB, linear with\n"
     "// SDR white at m0.x. sRGB's curve, extended: mirrored below 0, carried on above 1.\n"
     "float3 srgb_dec(float3 e) { float3 a = abs(e); return sign(e) * (a <= 0.04045 ? a / 12.92 : pow((a + 0.055) / 1.055, 2.4)); }\n"
@@ -279,6 +284,8 @@ bool renderer_init(Renderer *r, HWND hwnd, char *err, size_t errcap)
         hr = create_ps(r, "ps_rrect", &r->ps_rrect);
     if (SUCCEEDED(hr))
         hr = create_ps(r, "ps_image", &r->ps_image);
+    if (SUCCEEDED(hr))
+        hr = create_ps(r, "ps_checks", &r->ps_checks);
     if (SUCCEEDED(hr) && FAILED(create_ps(r, "ps_scrgb", &r->ps_scrgb)))
         r->wide_failed = true; // (no wide colour then)
     if (SUCCEEDED(hr) && FAILED(create_ps(r, "ps_yuv_hdr", &r->ps_yuv_hdr)))
@@ -435,6 +442,7 @@ void renderer_shutdown(Renderer *r)
     SAFE_RELEASE(r->blend);
     SAFE_RELEASE(r->sampler);
     SAFE_RELEASE(r->cb);
+    SAFE_RELEASE(r->ps_checks);
     SAFE_RELEASE(r->ps_image);
     SAFE_RELEASE(r->ps_rrect);
     SAFE_RELEASE(r->ps_ellipse);
@@ -900,6 +908,20 @@ void renderer_fill_rounded(Renderer *r, float x, float y, float w, float h, floa
     p.color[2] = blue * alpha;
     p.color[3] = alpha;
     draw_quad(r, &p, r->ps_rrect, NULL, 0);
+}
+
+void renderer_fill_checks(Renderer *r, float x, float y, float w, float h, float size, float a, float b)
+{
+    if (w <= 0 || h <= 0 || size < 1)
+        return;
+    Params p = { 0 };
+    pixel_rect(r, &p, x, y, w, h);
+    p.m[0][0] = a;
+    p.m[0][1] = b;
+    p.m[1][0] = x;
+    p.m[1][1] = y;
+    p.m[1][2] = size;
+    draw_quad(r, &p, r->ps_checks, NULL, 0);
 }
 
 // ---------------------------------------------------------------------------

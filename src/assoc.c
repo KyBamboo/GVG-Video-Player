@@ -15,21 +15,28 @@
 //   Software\Classes\GVGPlayer.Media                 a file type: its icon and
 //                                                    "<gvg.exe>" "%1" to open
 //   Software\Classes\GVGPlayer.Picture               the same for pictures
+//   Software\Classes\GVGPlayer.Model                 and for 3D models and drawings
 //   Software\GVG Player\Capabilities                 the app and the extensions it
 //                                                    can open (FileAssociations)
 //   Software\RegisteredApplications "GVG Player"     which lists it in Default apps
-//   Software\Classes\<ext>\OpenWithProgids           GVGPlayer.Media or .Picture, for "Open with"
+//   Software\Classes\<ext>\OpenWithProgids           GVGPlayer.Media, .Picture or .Model, for "Open with"
+//   Software\Classes\CLSID\{3D7C506A-...}           File Explorer's thumbnails of 3D models and of pictures Windows
+//   Software\Classes\<ext>\ShellEx\{E357FCCD-...}   has none for (thumbs.c): the DLL, which gvg.exe has inside it
+//                                                    and writes out beside itself (an extension another program has
+//                                                    thumbnails for is left to it, but for Windows' own 3MF one: it
+//                                                    shows only pictures that are in the file. --uninstall puts that
+//                                                    back)
 // It changes no default: Windows leaves that choice to each user, so
 // --register and --install then open Settings at GVG Player's Default apps
 // page. Once installed, --install removes the current user's own
 // registration, which would otherwise win over the machine's and keep
 // opening the build.
 #include "rt.h"
+#include "thumbs.h"
+#include "image.h"
 #include <shellapi.h>
 #include <shlobj.h>
 
-#define PROGID L"GVGPlayer.Media"
-#define PROGID_PICTURE L"GVGPlayer.Picture"
 #define APP_NAME_W L"GVG Player"
 #define APP_KEY L"Software\\GVG Player"
 #define CAPS_KEY APP_KEY L"\\Capabilities"
@@ -53,6 +60,19 @@ static const wchar_t *const picture_exts[] = {
     L".pam", L".qoi", L".tga", L".hdr", L".pic", L".psd", L".psb", L".exr", L".svg", L".svgz", L".dng", L".cr2",
     L".cr3", L".crw", L".nef", L".nrw", L".arw", L".srf", L".sr2", L".orf", L".rw2", L".raf", L".pef", L".srw", L".x3f",
     L".3fr", L".iiq", L".rwl", L".erf", L".kdc", L".dcr", L".mrw", L".mos",
+};
+
+// 3D models and drawings (folder.c's too)
+static const wchar_t *const model_exts[] = { L".stl", L".obj", L".3mf", L".fbx", L".dxf", L".step", L".stp" };
+
+static const struct FileKind {
+    const wchar_t *progid, *name;
+    const wchar_t *const *exts;
+    size_t n;
+} kinds[] = {
+    { L"GVGPlayer.Media", APP_NAME_W L" media", exts, ARRAY_COUNT(exts) },
+    { L"GVGPlayer.Picture", APP_NAME_W L" picture", picture_exts, ARRAY_COUNT(picture_exts) },
+    { L"GVGPlayer.Model", APP_NAME_W L" model", model_exts, ARRAY_COUNT(model_exts) },
 };
 
 // dst = a + b + c, cut to fit
@@ -86,6 +106,176 @@ static bool set_dword(HKEY root, const wchar_t *key, const wchar_t *name, DWORD 
     return set_value(root, key, name, REG_DWORD, &value, sizeof(value));
 }
 
+// The value's text, "" if there's none (or it doesn't fit)
+static void get_string(HKEY root, const wchar_t *key, const wchar_t *name, wchar_t *out, size_t cap)
+{
+    DWORD size = (DWORD)(cap * sizeof(wchar_t));
+    if (RegGetValueW(root, key, name, RRF_RT_REG_SZ, NULL, out, &size) != ERROR_SUCCESS)
+        out[0] = 0;
+}
+
+// ---------------------------------------------------------------------------
+// Thumbnails of 3D models and pictures
+
+// The DLL's path beside exe
+static bool thumbs_path(const wchar_t *exe, wchar_t *dll)
+{
+    size_t dir = (size_t)(rt_path_filename(exe) - exe);
+    if (dir + rt_wcslen(THUMBS_DLL) + 8 > MAX_PATH) // (8: for what take_away adds)
+        return false;
+    memcpy(dll, exe, dir * sizeof(wchar_t));
+    lstrcpyW(dll + dir, THUMBS_DLL);
+    return true;
+}
+
+// The file gone, or (Windows has it loaded) at least out of the way under another name, to go at the next restart
+static bool take_away(const wchar_t *path)
+{
+    wchar_t old[MAX_PATH + 8];
+    bool gone = DeleteFileW(path) || GetLastError() == ERROR_FILE_NOT_FOUND || GetLastError() == ERROR_PATH_NOT_FOUND;
+    for (wchar_t n = L'0'; n <= L'9'; n++) { // (and those that were before, if they're free now)
+        wchar_t end[6] = { L'.', L'o', L'l', L'd', n, 0 };
+        join(old, ARRAY_COUNT(old), path, end, NULL);
+        if (!DeleteFileW(old) && GetLastError() == ERROR_FILE_NOT_FOUND && !gone && MoveFileW(path, old)) {
+            MoveFileExW(old, NULL, MOVEFILE_DELAY_UNTIL_REBOOT); // (only an administrator may)
+            gone = true;
+        }
+    }
+    return gone;
+}
+
+// The DLL this gvg.exe has inside it, written to path unless it's there already
+static bool put_thumbs_dll(const wchar_t *path)
+{
+    HRSRC r = FindResourceW(NULL, THUMBS_RESOURCE, (const wchar_t *)RT_RCDATA);
+    HGLOBAL g = r ? LoadResource(NULL, r) : NULL;
+    const void *data = g ? LockResource(g) : NULL;
+    DWORD size = r ? SizeofResource(NULL, r) : 0, put = 0;
+    if (!data || !size)
+        return false;
+    size_t n;
+    uint8_t *there = image_read_file(path, (size_t)64 << 20, &n);
+    bool same = there && n == size && !memcmp(there, data, size);
+    rt_free(there);
+    if (same)
+        return true;
+    if (!take_away(path))
+        return false;
+    HANDLE f = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f == INVALID_HANDLE_VALUE)
+        return false;
+    bool ok = WriteFile(f, data, size, &put, NULL) && put == size;
+    CloseHandle(f);
+    if (!ok)
+        DeleteFileW(path);
+    return ok;
+}
+
+#define WINDOWS_3MF L"{E64164EB-1AE0-4C50-BAEF-A413C2B3A4BC}" // "Microsoft 3MF Shell Thumbnail and Preview Handler"
+#define WINDOWS_PICTURES L"{C7657C4A-9F68-40FA-A4DF-96BC08EB3551}" // its handler of the pictures it decodes itself
+
+static void thumbs_class(const ThumbKind *t, wchar_t *id, size_t cap)
+{
+    wchar_t end[3] = { t->digit, L'}', 0 };
+    join(id, cap, THUMBS_CLASS_ROOT, end, NULL);
+}
+
+// Whether another program makes thumbnails of this kind of file: one GVG's would replace, or (what's under
+// SystemFileAssociations, where Windows looks last) come before. Windows' own don't count.
+static bool thumbs_taken(HKEY root, const ThumbKind *t, const wchar_t *id)
+{
+    static const wchar_t *const where[2] = { L"Software\\Classes\\", L"Software\\Classes\\SystemFileAssociations\\" };
+    for (int k = 0; k < 2; k++)
+        for (int machine = 0; machine < 2; machine++) { // (for this user alone: what there is for everyone, too)
+            wchar_t key[160], has[64];
+            if (!machine && root == HKEY_LOCAL_MACHINE)
+                continue;
+            join(key, ARRAY_COUNT(key), where[k], t->ext, L"\\ShellEx\\" THUMBS_HANDLER);
+            get_string(machine ? HKEY_LOCAL_MACHINE : root, key, NULL, has, ARRAY_COUNT(has));
+            if (has[0] && lstrcmpiW(has, id) && lstrcmpiW(has, WINDOWS_3MF) && !(k && !lstrcmpiW(has, WINDOWS_PICTURES)))
+                return true;
+        }
+    return false;
+}
+
+// How many of the extensions (pictures', or 3D models') have GVG's thumbnails under root; *of: of how many
+static int thumbs_count(HKEY root, bool pictures, int *of)
+{
+    int n = 0;
+    *of = 0;
+    for (size_t i = 0; i < ARRAY_COUNT(thumb_kinds); i++) {
+        if ((thumb_kinds[i].digit == THUMBS_PICTURE || thumb_kinds[i].digit == THUMBS_SVG) != pictures)
+            continue;
+        ++*of;
+        wchar_t key[128], id[64], has[64];
+        thumbs_class(&thumb_kinds[i], id, ARRAY_COUNT(id));
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", thumb_kinds[i].ext, L"\\ShellEx\\" THUMBS_HANDLER);
+        get_string(root, key, NULL, has, ARRAY_COUNT(has));
+        n += !lstrcmpiW(has, id);
+    }
+    return n;
+}
+
+static void log_thumbs(HKEY root)
+{
+    for (int pictures = 0; pictures < 2; pictures++) {
+        const char *what = pictures ? "pictures" : "3D models";
+        int of, n = thumbs_count(root, pictures != 0, &of);
+        if (n == of)
+            rt_log("thumbnails: File Explorer shows %s as they look (%d file types)", what, n);
+        else
+            rt_log("thumbnails: %d of the %d kinds of %s; the others have another program's, or couldn't be set up", n, of, what);
+    }
+}
+
+static bool write_thumbs(HKEY root, const wchar_t *exe)
+{
+    wchar_t dll[MAX_PATH], key[128], id[64];
+    if (!thumbs_path(exe, dll) || !put_thumbs_dll(dll))
+        return false;
+    bool ok = true;
+    for (size_t i = 0; ok && i < ARRAY_COUNT(thumb_kinds); i++) {
+        thumbs_class(&thumb_kinds[i], id, ARRAY_COUNT(id));
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\CLSID\\", id, NULL);
+        ok = set_string(root, key, NULL, APP_NAME_W L" thumbnails") && set_string(root, key, THUMBS_PLAYER, exe);
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\CLSID\\", id, L"\\InprocServer32");
+        ok = ok && set_string(root, key, NULL, dll) && set_string(root, key, L"ThreadingModel", L"Both");
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", thumb_kinds[i].ext, L"\\ShellEx\\" THUMBS_HANDLER);
+        if (ok && !thumbs_taken(root, &thumb_kinds[i], id))
+            ok = set_string(root, key, NULL, id);
+    }
+    return ok;
+}
+
+// All of that gone from root, with the DLL it names; keep: but not this one
+static void delete_thumbs(HKEY root, const wchar_t *keep)
+{
+    wchar_t dll[MAX_PATH] = L"", key[128], id[64], has[64], windows[128];
+    for (size_t i = 0; i < ARRAY_COUNT(thumb_kinds); i++) {
+        thumbs_class(&thumb_kinds[i], id, ARRAY_COUNT(id));
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", thumb_kinds[i].ext, L"\\ShellEx\\" THUMBS_HANDLER);
+        get_string(root, key, NULL, has, ARRAY_COUNT(has));
+        get_string(root, L"Software\\Classes\\CLSID\\" WINDOWS_3MF, NULL, windows, ARRAY_COUNT(windows));
+        if (!lstrcmpiW(has, id) && windows[0] && !lstrcmpiW(thumb_kinds[i].ext, L".3mf")) {
+            set_string(root, key, NULL, WINDOWS_3MF);
+        } else if (!lstrcmpiW(has, id)) {
+            RegDeleteTreeW(root, key);
+            join(key, ARRAY_COUNT(key), L"Software\\Classes\\", thumb_kinds[i].ext, L"\\ShellEx");
+            RegDeleteKeyW(root, key); // (if there's nothing else in it)
+        }
+        if (!dll[0]) {
+            join(key, ARRAY_COUNT(key), L"Software\\Classes\\CLSID\\", id, L"\\InprocServer32");
+            get_string(root, key, NULL, dll, ARRAY_COUNT(dll));
+        }
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\CLSID\\", id, NULL);
+        RegDeleteTreeW(root, key);
+    }
+    if (dll[0] && !lstrcmpiW(rt_path_filename(dll), THUMBS_DLL) && (!keep || lstrcmpiW(dll, keep)))
+        take_away(dll);
+}
+
+// ---------------------------------------------------------------------------
+
 // The registration (see the top) of exe under root
 static bool write_registration(HKEY root, const wchar_t *exe)
 {
@@ -93,40 +283,45 @@ static bool write_registration(HKEY root, const wchar_t *exe)
     join(quoted, ARRAY_COUNT(quoted), L"\"", exe, L"\"");
     join(command, ARRAY_COUNT(command), quoted, L" \"%1\"", NULL);
     join(icon, ARRAY_COUNT(icon), quoted, L",0", NULL);
-    bool ok = set_string(root, L"Software\\Classes\\" PROGID, NULL, APP_NAME_W L" media")
-           && set_string(root, L"Software\\Classes\\" PROGID L"\\DefaultIcon", NULL, icon)
-           && set_string(root, L"Software\\Classes\\" PROGID L"\\shell\\open\\command", NULL, command)
-           && set_string(root, L"Software\\Classes\\" PROGID_PICTURE, NULL, APP_NAME_W L" picture")
-           && set_string(root, L"Software\\Classes\\" PROGID_PICTURE L"\\DefaultIcon", NULL, icon)
-           && set_string(root, L"Software\\Classes\\" PROGID_PICTURE L"\\shell\\open\\command", NULL, command)
-           && set_string(root, CAPS_KEY, L"ApplicationName", APP_NAME_W)
-           && set_string(root, CAPS_KEY, L"ApplicationDescription", L"Plays video and audio files, and shows pictures.")
+    bool ok = set_string(root, CAPS_KEY, L"ApplicationName", APP_NAME_W)
+           && set_string(root, CAPS_KEY, L"ApplicationDescription",
+                         L"Plays video and audio files, and shows pictures and 3D models.")
            && set_string(root, CAPS_KEY, L"ApplicationIcon", icon)
            && set_string(root, L"Software\\RegisteredApplications", APP_NAME_W, CAPS_KEY);
-    for (size_t i = 0; ok && i < ARRAY_COUNT(exts) + ARRAY_COUNT(picture_exts); i++) {
-        bool picture = i >= ARRAY_COUNT(exts);
-        const wchar_t *ext = picture ? picture_exts[i - ARRAY_COUNT(exts)] : exts[i];
-        const wchar_t *progid = picture ? PROGID_PICTURE : PROGID;
-        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", ext, L"\\OpenWithProgids");
-        ok = set_string(root, CAPS_KEY L"\\FileAssociations", ext, progid) && set_string(root, key, progid, L"");
+    for (size_t k = 0; ok && k < ARRAY_COUNT(kinds); k++) {
+        const struct FileKind *f = &kinds[k];
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", f->progid, NULL);
+        ok = set_string(root, key, NULL, f->name);
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", f->progid, L"\\DefaultIcon");
+        ok = ok && set_string(root, key, NULL, icon);
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", f->progid, L"\\shell\\open\\command");
+        ok = ok && set_string(root, key, NULL, command);
+        for (size_t i = 0; ok && i < f->n; i++) {
+            join(key, ARRAY_COUNT(key), L"Software\\Classes\\", f->exts[i], L"\\OpenWithProgids");
+            ok = set_string(root, CAPS_KEY L"\\FileAssociations", f->exts[i], f->progid)
+              && set_string(root, key, f->progid, L"");
+        }
     }
+    if (ok)
+        write_thumbs(root, exe); // (without them, the rest still holds: log_thumbs says so)
     return ok;
 }
 
-static void delete_registration(HKEY root)
+// keep: a thumbnail DLL to leave where it is, or NULL
+static void delete_registration(HKEY root, const wchar_t *keep)
 {
     wchar_t key[128];
-    RegDeleteTreeW(root, L"Software\\Classes\\" PROGID);
-    RegDeleteTreeW(root, L"Software\\Classes\\" PROGID_PICTURE);
+    delete_thumbs(root, keep);
     RegDeleteTreeW(root, APP_KEY);
     RegDeleteKeyValueW(root, L"Software\\RegisteredApplications", APP_NAME_W);
-    for (size_t i = 0; i < ARRAY_COUNT(exts); i++) {
-        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", exts[i], L"\\OpenWithProgids");
-        RegDeleteKeyValueW(root, key, PROGID);
-    }
-    for (size_t i = 0; i < ARRAY_COUNT(picture_exts); i++) {
-        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", picture_exts[i], L"\\OpenWithProgids");
-        RegDeleteKeyValueW(root, key, PROGID_PICTURE);
+    for (size_t k = 0; k < ARRAY_COUNT(kinds); k++) {
+        const struct FileKind *f = &kinds[k];
+        join(key, ARRAY_COUNT(key), L"Software\\Classes\\", f->progid, NULL);
+        RegDeleteTreeW(root, key);
+        for (size_t i = 0; i < f->n; i++) {
+            join(key, ARRAY_COUNT(key), L"Software\\Classes\\", f->exts[i], L"\\OpenWithProgids");
+            RegDeleteKeyValueW(root, key, f->progid);
+        }
     }
 }
 
@@ -150,6 +345,18 @@ static bool self_path(wchar_t *exe)
     return n && n < MAX_PATH;
 }
 
+// %ProgramFiles%\GVG Player and the gvg.exe in it
+static bool install_paths(wchar_t *dir, wchar_t *exe)
+{
+    wchar_t pf[MAX_PATH];
+    DWORD n = ExpandEnvironmentStringsW(L"%ProgramFiles%", pf, MAX_PATH);
+    if (!n || n > MAX_PATH || pf[0] == L'%')
+        return false;
+    join(dir, MAX_PATH, pf, L"\\GVG Player", NULL);
+    join(exe, MAX_PATH, dir, L"\\gvg.exe", NULL);
+    return true;
+}
+
 int assoc_register(void)
 {
     wchar_t exe[MAX_PATH];
@@ -163,15 +370,21 @@ int assoc_register(void)
         rt_log("register: writing the registry failed");
         return 1;
     }
+    size_t n = 0;
+    for (size_t k = 0; k < ARRAY_COUNT(kinds); k++)
+        n += kinds[k].n;
     rt_log("register: GVG Player can open %d file types (%ls); to make it the default for them: Settings > "
-           "Apps > Default apps > GVG Player", (int)(ARRAY_COUNT(exts) + ARRAY_COUNT(picture_exts)), exe);
+           "Apps > Default apps > GVG Player", (int)n, exe);
+    log_thumbs(HKEY_CURRENT_USER);
     open_default_apps(false);
     return 0;
 }
 
 int assoc_unregister(void)
 {
-    delete_registration(HKEY_CURRENT_USER);
+    wchar_t dir[MAX_PATH], exe[MAX_PATH], dll[MAX_PATH];
+    bool installed = install_paths(dir, exe) && thumbs_path(exe, dll); // (the installed copy's stays)
+    delete_registration(HKEY_CURRENT_USER, installed ? dll : NULL);
     associations_changed();
     rt_log("register: GVG Player removed from Open with and Default apps");
     return 0;
@@ -220,21 +433,9 @@ static DWORD run_elevated(const wchar_t *args)
     return code;
 }
 
-// %ProgramFiles%\GVG Player and the gvg.exe in it
-static bool install_paths(wchar_t *dir, wchar_t *exe)
-{
-    wchar_t pf[MAX_PATH];
-    DWORD n = ExpandEnvironmentStringsW(L"%ProgramFiles%", pf, MAX_PATH);
-    if (!n || n > MAX_PATH || pf[0] == L'%')
-        return false;
-    join(dir, MAX_PATH, pf, L"\\GVG Player", NULL);
-    join(exe, MAX_PATH, dir, L"\\gvg.exe", NULL);
-    return true;
-}
-
 static DWORD install_as_admin(void)
 {
-    wchar_t self[MAX_PATH], dir[MAX_PATH], exe[MAX_PATH], quoted[MAX_PATH + 8], icon[MAX_PATH + 8],
+    wchar_t self[MAX_PATH], dir[MAX_PATH], exe[MAX_PATH], dll[MAX_PATH], quoted[MAX_PATH + 8], icon[MAX_PATH + 8],
             uninstall[MAX_PATH + 24];
     if (!self_path(self) || !install_paths(dir, exe))
         return NO_PATH;
@@ -245,15 +446,17 @@ static DWORD install_as_admin(void)
     join(icon, ARRAY_COUNT(icon), quoted, L",0", NULL);
     join(uninstall, ARRAY_COUNT(uninstall), quoted, L" --uninstall", NULL);
     WIN32_FILE_ATTRIBUTE_DATA fa;
+    bool ok = write_registration(HKEY_LOCAL_MACHINE, exe);
     DWORD kb = GetFileAttributesExW(exe, GetFileExInfoStandard, &fa) ? fa.nFileSizeLow / 1024 + 1 : 0;
-    bool ok = write_registration(HKEY_LOCAL_MACHINE, exe)
-           && set_string(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"DisplayName", APP_NAME_W)
-           && set_string(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"DisplayIcon", icon)
-           && set_string(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"UninstallString", uninstall)
-           && set_string(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"InstallLocation", dir)
-           && set_dword(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"EstimatedSize", kb)
-           && set_dword(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"NoModify", 1)
-           && set_dword(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"NoRepair", 1);
+    if (thumbs_path(exe, dll) && GetFileAttributesExW(dll, GetFileExInfoStandard, &fa))
+        kb += fa.nFileSizeLow / 1024 + 1;
+    ok = ok && set_string(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"DisplayName", APP_NAME_W)
+      && set_string(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"DisplayIcon", icon)
+      && set_string(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"UninstallString", uninstall)
+      && set_string(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"InstallLocation", dir)
+      && set_dword(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"EstimatedSize", kb)
+      && set_dword(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"NoModify", 1)
+      && set_dword(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"NoRepair", 1);
     associations_changed();
     return ok ? DONE : REGISTRY_FAILED;
 }
@@ -263,7 +466,7 @@ static DWORD uninstall_as_admin(void)
     wchar_t self[MAX_PATH], dir[MAX_PATH], exe[MAX_PATH];
     if (!self_path(self) || !install_paths(dir, exe))
         return NO_PATH;
-    delete_registration(HKEY_LOCAL_MACHINE);
+    delete_registration(HKEY_LOCAL_MACHINE, NULL);
     RegDeleteTreeW(HKEY_LOCAL_MACHINE, UNINSTALL_KEY);
     associations_changed();
     if (!lstrcmpiW(self, exe)) { // the installed copy, running: gone at the next restart
@@ -296,9 +499,12 @@ int assoc_install(void)
     }
     DWORD r = elevated() ? install_as_admin() : run_elevated(L"--install-elevated");
     if (r == DONE) {
-        delete_registration(HKEY_CURRENT_USER); // this user's own would win over the machine's
+        wchar_t dll[MAX_PATH];
+        delete_registration(HKEY_CURRENT_USER, thumbs_path(exe, dll) ? dll : NULL); // this user's own would win over the
+                                                                                     // machine's
         rt_log("install: GVG Player is in %ls for every user; each can make it the default in Settings > Apps > "
                "Default apps > GVG Player", dir);
+        log_thumbs(HKEY_LOCAL_MACHINE);
         open_default_apps(true);
     } else if (r == COPY_FAILED) {
         rt_log("install: copying gvg.exe to %ls failed (is that copy playing something?)", dir);

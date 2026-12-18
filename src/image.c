@@ -12,107 +12,9 @@
 #include "icc.h"
 #include "gainmap.h"
 #include "folder.h"
-#include "pnm.h"
-#include "qoi.h"
-#include "tga.h"
-#include "radiance.h"
-#include "dds.h"
-#include "psd.h"
-#include "exr.h"
+#include "raster.h"
 #include "svg.h"
 #include <wincodec.h>
-
-bool image_decode(const uint8_t *data, size_t size, uint32_t max_dim, Image *out)
-{
-    memset(out, 0, sizeof(*out));
-    if (!size || size > 0xffffffffu)
-        return false;
-    IWICImagingFactory *factory = NULL;
-    IWICStream *stream = NULL;
-    IWICBitmapDecoder *decoder = NULL;
-    IWICBitmapFrameDecode *frame = NULL;
-    IWICBitmapScaler *scaler = NULL;
-    IWICFormatConverter *conv = NULL;
-    IWICBitmapSource *source = NULL;
-    UINT w = 0, h = 0;
-    HRESULT hr = CoCreateInstance(&CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, &IID_IWICImagingFactory,
-                                  (void **)&factory);
-    if (SUCCEEDED(hr))
-        hr = IWICImagingFactory_CreateStream(factory, &stream);
-    if (SUCCEEDED(hr))
-        hr = IWICStream_InitializeFromMemory(stream, (BYTE *)data, (DWORD)size);
-    if (SUCCEEDED(hr))
-        hr = IWICImagingFactory_CreateDecoderFromStream(factory, (IStream *)stream, NULL,
-                                                        WICDecodeMetadataCacheOnDemand, &decoder);
-    if (SUCCEEDED(hr))
-        hr = IWICBitmapDecoder_GetFrame(decoder, 0, &frame);
-    if (SUCCEEDED(hr))
-        hr = IWICBitmapFrameDecode_GetSize(frame, &w, &h);
-    if (SUCCEEDED(hr) && (!w || !h))
-        hr = E_FAIL;
-    if (SUCCEEDED(hr)) {
-        out->full_width = w;
-        out->full_height = h;
-        IWICMetadataQueryReader *q = NULL; // how to turn it, whatever format holds it
-        if (SUCCEEDED(IWICBitmapFrameDecode_GetMetadataQueryReader(frame, &q))) {
-            PROPVARIANT v;
-            PropVariantInit(&v);
-            if (SUCCEEDED(IWICMetadataQueryReader_GetMetadataByName(q, L"System.Photo.Orientation", &v)) &&
-                v.vt == VT_UI2 && v.uiVal >= 1 && v.uiVal <= 8)
-                out->orientation = v.uiVal;
-            PropVariantClear(&v);
-            IWICMetadataQueryReader_Release(q);
-        }
-        source = (IWICBitmapSource *)frame;
-        IWICBitmapSource_AddRef(source);
-        if (w > max_dim || h > max_dim) { // scale down, keeping the shape
-            UINT sw = w >= h ? max_dim : (UINT)((uint64_t)w * max_dim / h);
-            UINT sh = w >= h ? (UINT)((uint64_t)h * max_dim / w) : max_dim;
-            sw = RT_MAX(sw, 1u);
-            sh = RT_MAX(sh, 1u);
-            hr = IWICImagingFactory_CreateBitmapScaler(factory, &scaler);
-            if (SUCCEEDED(hr))
-                hr = IWICBitmapScaler_Initialize(scaler, source, sw, sh, WICBitmapInterpolationModeFant);
-            if (SUCCEEDED(hr)) {
-                IWICBitmapSource_Release(source);
-                source = (IWICBitmapSource *)scaler;
-                IWICBitmapSource_AddRef(source);
-                w = sw;
-                h = sh;
-            }
-        }
-    }
-    if (SUCCEEDED(hr))
-        hr = IWICImagingFactory_CreateFormatConverter(factory, &conv);
-    if (SUCCEEDED(hr))
-        hr = IWICFormatConverter_Initialize(conv, source, &GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL,
-                                            0, WICBitmapPaletteTypeCustom);
-    if (SUCCEEDED(hr)) {
-        out->pixels = rt_alloc((size_t)w * h * 4);
-        hr = IWICFormatConverter_CopyPixels(conv, NULL, w * 4, w * h * 4, (BYTE *)out->pixels);
-        out->width = w;
-        out->height = h;
-    }
-    SAFE_RELEASE(source);
-    SAFE_RELEASE(conv);
-    SAFE_RELEASE(scaler);
-    SAFE_RELEASE(frame);
-    SAFE_RELEASE(decoder);
-    SAFE_RELEASE(stream);
-    SAFE_RELEASE(factory);
-    if (FAILED(hr)) {
-        image_free(out);
-        return false;
-    }
-    return true;
-}
-
-void image_free(Image *im)
-{
-    rt_free(im->pixels);
-    rt_free(im->wide);
-    memset(im, 0, sizeof(*im));
-}
 
 bool image_wide_to_pixels(Image *im)
 {
@@ -138,35 +40,6 @@ bool image_wide_to_pixels(Image *im)
     im->wide = NULL;
     im->pixels = px;
     return true;
-}
-
-uint8_t *image_read_file(const wchar_t *path, size_t max, size_t *size)
-{
-    *size = 0;
-    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
-    if (f == INVALID_HANDLE_VALUE)
-        return NULL;
-    LARGE_INTEGER n;
-    uint8_t *data = NULL;
-    if (GetFileSizeEx(f, &n) && n.QuadPart > 0 && (uint64_t)n.QuadPart <= max) {
-        data = rt_alloc((size_t)n.QuadPart);
-        size_t got = 0;
-        while (data && got < (size_t)n.QuadPart) {
-            DWORD part = 0, want = (DWORD)RT_MIN((size_t)n.QuadPart - got, (size_t)1 << 30);
-            if (!ReadFile(f, data + got, want, &part, NULL) || !part)
-                break;
-            got += part;
-        }
-        if (data && got == (size_t)n.QuadPart) {
-            *size = got;
-        } else {
-            rt_free(data);
-            data = NULL;
-        }
-    }
-    CloseHandle(f);
-    return data;
 }
 
 // The decoder's name for a format, as Windows calls it ("PNG Decoder" -> "PNG")
@@ -576,36 +449,16 @@ static int decode_still(const uint8_t *data, size_t size, int page, Still *s, ch
         if (t->pages > 1)
             rt_log("image: TIFF page %d of %d (IFD %d)", t->page + 1, t->pages, t->ifd);
         s->decoder = "GVG TIFF";
-    } else {
-        // the simpler formats (raster.h): those with signatures first, TGA (which has none) last
-        static const struct {
-            bool (*is)(const uint8_t *, size_t);
-            bool (*decode)(const uint8_t *, size_t, RasterImage *, char *, size_t);
-            const char *name;
-        } fmts[] = {
-            { pnm_is, pnm_decode, "GVG netpbm" },
-            { qoi_is, qoi_decode, "GVG QOI" },
-            { radiance_is, radiance_decode, "GVG Radiance" },
-            { dds_is, dds_decode, "GVG DDS" },
-            { psd_is, psd_decode, "GVG PSD" },
-            { exr_is, exr_decode, "GVG OpenEXR" },
-            { svg_is, svg_decode, "Direct2D" },
-            { tga_is, tga_decode, "GVG TGA" },
-        };
-        size_t k = 0;
-        while (k < ARRAY_COUNT(fmts) && !fmts[k].is(data, size))
-            k++;
-        if (k == ARRAY_COUNT(fmts))
-            return 0;
+    } else { // the simpler formats
         RasterImage *r = &s->raster;
-        if (!fmts[k].decode(data, size, r, why, whycap))
-            return -1;
+        int got = raster_decode(data, size, r, &s->decoder, why, whycap);
+        if (got <= 0)
+            return got;
         if (r->damaged)
             rt_log("image: the %s is damaged or cut short; showing what there is", r->what);
         s->pixels = r->pixels, s->depth = r->depth, s->w = r->width, s->h = r->height, s->colour = r->colour;
         s->cmyk = r->cmyk, s->alpha = r->alpha_plane;
         rt_strcpy(s->format, sizeof(s->format), r->what);
-        s->decoder = fmts[k].name;
     }
     return 1;
 }
@@ -656,6 +509,18 @@ bool image_decode_ours(const uint8_t *data, size_t size, int page, int mode, uin
     rt_strcpy(format, fcap, s.format);
     still_free(&s);
     return *pixels != NULL;
+}
+
+bool image_may_be_slow(const wchar_t *path)
+{
+    uint8_t *head = rt_alloc(65536);
+    DWORD n = 0;
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    bool slow = head && f != INVALID_HANDLE_VALUE && ReadFile(f, head, 65536, &n, NULL) && n && svg_may_be(head, n);
+    if (f != INVALID_HANDLE_VALUE)
+        CloseHandle(f);
+    rt_free(head);
+    return slow;
 }
 
 bool image_load_file(const wchar_t *path, uint32_t max_dim, int page, Image *out, char *format, size_t fcap,
@@ -773,6 +638,9 @@ bool image_load_file(const wchar_t *path, uint32_t max_dim, int page, Image *out
                 rt_strcpy(err, errcap, "out of memory");
         } else if (r < 0 && s.page > 0) { // (a later page: Windows' decoding would be its first)
             rt_snprintf(err, errcap, "page %d won't decode (%s)", s.page + 1, why);
+            done = true;
+        } else if (r < 0 && svg_is(data, size)) { // (Windows has no other decoder for it)
+            rt_strcpy(err, errcap, why);
             done = true;
         } else if (r < 0) {
             rt_log("image: our decoder doesn't take it (%s): Windows' decodes it", why);
@@ -1020,4 +888,88 @@ bool image_accent(const Image *im, float rgb[3])
     rgb_to_hsv(sum[0] / total, sum[1] / total, sum[2] / total, &h, &s, &v);
     hsv_to_rgb(h, RT_CLAMP(s * 1.3f, 0.45f, 0.85f), 1.0f, rgb);
     return true;
+}
+
+// ---------------------------------------------------------------------------
+// What goes behind a see-through picture
+
+// Pixel i's colour as it is by itself (not times its alpha), 0..1, and its alpha
+static float straight(const Image *im, size_t i, float rgb[3])
+{
+    float a;
+    if (im->wide) {
+        const uint16_t *p = im->wide + i * 4;
+        a = colour_from_half(p[3]);
+        for (int c = 0; c < 3; c++)
+            rgb[c] = colour_from_half(p[c]);
+    } else {
+        uint32_t p = im->pixels[i];
+        a = (float)(p >> 24) / 255.0f;
+        for (int c = 0; c < 3; c++)
+            rgb[c] = (float)(p >> (16 - 8 * c) & 0xff) / 255.0f;
+    }
+    for (int c = 0; c < 3; c++)
+        rgb[c] = a > 0 ? RT_CLAMP(rgb[c] / a, 0.0f, 1.0f) : 0;
+    return a;
+}
+
+static float alpha_at(const Image *im, size_t i)
+{
+    return im->wide ? colour_from_half(im->wide[i * 4 + 3]) : (float)(im->pixels[i] >> 24) / 255.0f;
+}
+
+const float ground_greys[2][2] = { { 0.90f, 0.80f }, { 0.25f, 0.32f } };
+
+#define GROUND_SOLID 250 // of 255: alpha from here on counts as solid (some writers' rounding)
+
+static bool solid(const Image *im)
+{
+    size_t n = (size_t)im->width * im->height;
+    if (im->wide) {
+        uint16_t least = colour_half(GROUND_SOLID / 255.0f); // (halves of 0 and up compare as integers do)
+        for (size_t i = 0; i < n; i++)
+            if (im->wide[i * 4 + 3] < least || im->wide[i * 4 + 3] >= 0x8000)
+                return false;
+        return true;
+    }
+    for (size_t i = 0; i < n; i++)
+        if (im->pixels[i] >> 24 < GROUND_SOLID)
+            return false;
+    return true;
+}
+
+ImageGround image_ground(const Image *im)
+{
+    if (!im->width || !im->height || (!im->pixels && !im->wide) || solid(im))
+        return GROUND_NONE;
+    // How well it stands out on each ground, on average. What counts is where the drawing meets the ground: a white plate
+    // with black words on it is white there, a white sticker in a black outline black. The rest counts a tenth of that,
+    // or all if there's no such edge (a pane of glass).
+    const uint32_t w = im->width, h = im->height, step = 1 + RT_MAX(w, h) / 2048, near_by = 1 + RT_MAX(w, h) / 512;
+    double stands_out[2][2] = { { 0 } }, much[2] = { 0 }; // the rest, the edge; on the light ground, on the dark one
+    for (uint32_t y = 0; y < h; y += step)
+        for (uint32_t x = 0; x < w; x += step) {
+            size_t i = (size_t)y * w + x;
+            float rgb[3], a = straight(im, i, rgb);
+            if (a < 0.04f)
+                continue;
+            const float clear = 0.5f; // (an edge: it's that much less see-through than what's beside it)
+            bool edge = a > clear && ((x >= near_by && a - alpha_at(im, i - near_by) > clear)
+                                      || (x + near_by < w && a - alpha_at(im, i + near_by) > clear)
+                                      || (y >= near_by && a - alpha_at(im, i - (size_t)near_by * w) > clear)
+                                      || (y + near_by < h && a - alpha_at(im, i + (size_t)near_by * w) > clear));
+            much[edge] += a;
+            for (int g = 0; g < 2; g++) {
+                float ground = (ground_greys[g][0] + ground_greys[g][1]) / 2, apart = 0;
+                for (int c = 0; c < 3; c++)
+                    apart = RT_MAX(apart, RT_MAX(rgb[c] - ground, ground - rgb[c]));
+                stands_out[edge][g] += a * RT_MIN(apart / 0.5f, 1.0f);
+            }
+        }
+    if (much[0] + much[1] <= 0)
+        return GROUND_EMPTY;
+    double on[2];
+    for (int g = 0; g < 2; g++)
+        on[g] = (much[1] > 0 ? stands_out[1][g] / much[1] * 10 : 0) + (much[0] > 0 ? stands_out[0][g] / much[0] : 0);
+    return on[GROUND_DARK - GROUND_LIGHT] > on[0] * 1.05 ? GROUND_DARK : GROUND_LIGHT;
 }

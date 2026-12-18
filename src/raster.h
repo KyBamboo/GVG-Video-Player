@@ -20,9 +20,15 @@ typedef struct RasterImage {
     char what[64];     // the format and its kind, for the picture's information ("PPM (16-bit)", "TGA (RLE)"...)
 } RasterImage;
 
+// Whether a picture of that size is one to decode (at most 2^27 pixels, 65535 a side)
+bool raster_fits(uint32_t width, uint32_t height);
 // Pixels for a width x height picture at depth 8 or 16, zeroed (transparent black); false if it is too big.
 bool raster_alloc(RasterImage *im, uint32_t width, uint32_t height, int depth);
 void raster_free(RasterImage *im);
+
+// The picture by whichever of these decoders takes it (SVG's too, but not in the thumbnail DLL: thumbs.c): 1 decoded (name:
+// the decoder's), 0 none does, -1 the one that should refused it (why in err)
+int raster_decode(const uint8_t *data, size_t size, RasterImage *out, const char **name, char *err, size_t errcap);
 
 // A linear light value (1.0 the reference white) as 16-bit PQ, and the colour description that goes with it.
 uint16_t raster_pq(float linear);

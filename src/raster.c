@@ -2,10 +2,60 @@
 // Copyright (c) 2026 Kyle Tucker. See LICENSE.
 // raster.c - see raster.h.
 #include "raster.h"
+#include "pnm.h"
+#include "qoi.h"
+#include "tga.h"
+#include "radiance.h"
+#include "dds.h"
+#include "psd.h"
+#include "exr.h"
+#ifdef GVG_THUMBS
+#include "thumbs.h"
+#else
+#include "svg.h"
+#endif
+
+int raster_decode(const uint8_t *data, size_t size, RasterImage *out, const char **name, char *err, size_t errcap)
+{
+    // those with signatures first, TGA (which has none) last
+    static const struct {
+        bool (*is)(const uint8_t *, size_t);
+        bool (*decode)(const uint8_t *, size_t, RasterImage *, char *, size_t);
+        const char *name;
+    } fmts[] = {
+        { pnm_is, pnm_decode, "GVG netpbm" },
+        { qoi_is, qoi_decode, "GVG QOI" },
+        { radiance_is, radiance_decode, "GVG Radiance" },
+        { dds_is, dds_decode, "GVG DDS" },
+        { psd_is, psd_decode, "GVG PSD" },
+        { exr_is, exr_decode, "GVG OpenEXR" },
+#ifndef GVG_THUMBS
+        { svg_is, svg_decode, "Direct2D" },
+#endif
+        { tga_is, tga_decode, "GVG TGA" },
+    };
+    for (size_t k = 0; k < ARRAY_COUNT(fmts); k++)
+        if (fmts[k].is(data, size)) {
+            *name = fmts[k].name;
+            return fmts[k].decode(data, size, out, err, errcap) ? 1 : -1;
+        }
+    return 0;
+}
+
+bool raster_fits(uint32_t width, uint32_t height)
+{
+    if (!width || !height || width > 65535 || height > 65535 || (uint64_t)width * height > ((uint64_t)1 << 27))
+        return false;
+#ifdef GVG_THUMBS
+    if ((uint64_t)width * height > (uint64_t)1 << 24)
+        thumbs_one_at_a_time();
+#endif
+    return true;
+}
 
 bool raster_alloc(RasterImage *im, uint32_t width, uint32_t height, int depth)
 {
-    if (!width || !height || width > 65535 || height > 65535 || (uint64_t)width * height > ((uint64_t)1 << 27))
+    if (!raster_fits(width, height))
         return false;
     size_t n = (size_t)width * height * 4 * (size_t)(depth / 8);
     if (!(im->pixels = rt_alloc(n)))

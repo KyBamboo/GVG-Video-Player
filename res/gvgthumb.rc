@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Kyle Tucker. See LICENSE.
+// gvgthumb.rc - the thumbnail DLL's version information (build.bat compiles it with windres).
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1, 2, 0, 0
+PRODUCTVERSION 1, 2, 0, 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "GVG Player thumbnails"
+            VALUE "ProductName", "GVG Player"
+            VALUE "FileVersion", "1.2.0.0"
+            VALUE "ProductVersion", "1.2.0.0"
+            VALUE "OriginalFilename", "gvg-thumbnails.dll"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

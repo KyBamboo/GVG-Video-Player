@@ -380,6 +380,9 @@
     <ClCompile Include="..\src\image.c">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\image_wic.c">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\png.c">
       <Filter>src</Filter>
     </ClCompile>
@@ -438,6 +441,108 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="..\src\svg.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgstyle.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgtext.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgfont.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgface.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svggeom.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgtree.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgeffect.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgfilter.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgpicture.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgembed.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\svgproc.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\model.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\cdt.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\stl.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\obj.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\zip.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\xml.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\threemf.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\fbx.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\fbx_tree.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\nurbs.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\glyphs.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dxf.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\dxf_text.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\step.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\step_geom.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\step_face.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\modelview.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\modelcut.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\modelmeasure.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\modelshapes.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\shells.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\forms.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\thumbpic.c">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="..\src\folder.c">
@@ -505,6 +610,9 @@
     <ClInclude Include="..\src\cabac.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\cdt.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\celt.h">
       <Filter>src</Filter>
     </ClInclude>
@@ -529,10 +637,16 @@
     <ClInclude Include="..\src\dvd.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\dxf.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\eac3_tables.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\exr.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\fbx.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\flac.h">
@@ -544,10 +658,16 @@
     <ClInclude Include="..\src\folder.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\forms.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\gainmap.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\gif.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\glyphs.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\h263.h">
@@ -619,6 +739,15 @@
     <ClInclude Include="..\src\mkv.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\model.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\modelview.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\modelview_in.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\mp3.h">
       <Filter>src</Filter>
     </ClInclude>
@@ -650,6 +779,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\nowplaying.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\nurbs.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\ogg.h">
@@ -709,6 +841,9 @@
     <ClInclude Include="..\src\sbr_tables.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\shells.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\silk.h">
       <Filter>src</Filter>
     </ClInclude>
@@ -721,6 +856,9 @@
     <ClInclude Include="..\src\spectrum.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\step.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\subrender.h">
       <Filter>src</Filter>
     </ClInclude>
@@ -728,6 +866,36 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\svg.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgeffect.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgembed.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgface.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgfilter.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgfont.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svggeom.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgpicture.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgproc.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgtext.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\svgtree.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\swpool.h">
@@ -740,6 +908,12 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\theora.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\thumbpic.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\thumbs.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\tiff.h">
@@ -758,6 +932,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\vdec.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\vec3.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\vorbis.h">
@@ -824,6 +1001,12 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\wmv8x8_tables.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\xml.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\zip.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\src\av1\api.h">
